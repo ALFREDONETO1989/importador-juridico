@@ -2,3 +2,7 @@
 node_modules/
 .env
 .claude/
+test.js
+test3.js
+test_scraper.js
+test_scraper2.js

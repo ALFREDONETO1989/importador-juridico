@@ -84,11 +84,15 @@ export default async function handler(req, res) {
     const artigosLivres = [];
     let artigoAtual = null;
 
-    // Regex ATUALIZADA 2: Suporta pontos nos números (ex: Art. 1.046) comum no CC.
-    const artStartRegex = /^(?:Art\.|Artigo)\s*[\d.]+\s*(?:[ºo°]\s*)?(?:-\s*)?[A-Z]?\s*[\.\-–]?\s/i;
+    // Regex: detecta início de artigo (incluindo "Artigo único" e "Art. único")
+    const artStartRegex = /^(?:Art\.|Artigo)\s*(?:único|[\d.]+)\s*(?:[ºo°]\s*)?(?:-\s*)?[A-Z]?\s*[\.\-–]?\s/i;
 
-    // Regex para extrair a referência
-    const refExtractRegex = /^(?:Art\.|Artigo)\s*([\d.]+)\s*(?:[ºo°]\s*)?(?:[-–]\s*([A-Z]))?/i;
+    // Regex para extrair a referência canônica
+    const refExtractRegex = /^(?:Art\.|Artigo)\s*(único|[\d.]+)\s*(?:[ºo°]\s*)?(?:[-–]\s*([A-Z]))?/i;
+
+    // Captura preâmbulo antes do primeiro artigo
+    let preambulo = [];
+    let preambuloClosed = false;
 
     // Regex que indica início de SUB-DISPOSITIVO (parágrafo, inciso, alínea, item)
     // — Veto nessas linhas é PARCIAL, não revoga o artigo inteiro.
@@ -138,7 +142,28 @@ export default async function handler(req, res) {
       // Ignorar linhas de pura navegação/spam curto (ex: "Voltar", "Topo")
       if (linha.length < 3) continue;
 
+      if (!preambuloClosed && !artStartRegex.test(linha)) {
+        // Acumula linhas do preâmbulo (texto antes do Art. 1)
+        if (linha.length > 20) preambulo.push(linha);
+        continue;
+      }
+
       if (artStartRegex.test(linha)) {
+        // Fecha o preâmbulo e cria um registro para ele (se houver)
+        if (!preambuloClosed && preambulo.length > 0) {
+          preambuloClosed = true;
+          artigosLivres.push({
+            titulo: `PREÂMBULO - ${fonte || 'Governo Federal'}`,
+            referencia: 'PREÂMBULO',
+            texto: preambulo.join('\n'),
+            tags: [fonte || 'Gov/Planalto', 'PREÂMBULO'],
+            status: 'vigente',
+            tese_ataque: '',
+            tese_defesa: ''
+          });
+        }
+        preambuloClosed = true;
+
         // Salva artigo anterior
         if (artigoAtual) {
           artigosLivres.push(artigoAtual);
@@ -148,7 +173,7 @@ export default async function handler(req, res) {
         const m = linha.match(refExtractRegex);
         let referencia = 'ARTIGO';
         if (m) {
-          const num = m[1];
+          const num = m[1].toLowerCase() === 'único' ? 'ÚNICO' : m[1];
           const letra = m[2] ? `-${m[2].toUpperCase()}` : '';
           referencia = `ART. ${num}${letra}`;
         }
