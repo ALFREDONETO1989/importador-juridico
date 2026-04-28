@@ -1,0 +1,16 @@
+{
+  "name": "importador-juridico",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "iconv-lite": "^0.7.2",
+    "node-fetch": "^3.3.2"
+  }
+}

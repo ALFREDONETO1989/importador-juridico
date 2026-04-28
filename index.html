@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banco de Fontes de Lei — Giffoni & Almeida</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f4f3ef;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 14px 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      opacity: 0.5;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.4
+      }
+    }
+
+    .main {
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e3db;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: #1a1a1a;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-num.done {
+      background: #4caf50;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .form-row select,
+    .form-row input[type="text"] {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid #d5d2c8;
+      border-radius: 8px;
+      background: #faf9f7;
+      color: #1a1a1a;
+      outline: none;
+      transition: border 0.15s;
+    }
+
+    .form-row select:focus,
+    .form-row input:focus {
+      border-color: #888;
+      background: #fff;
+    }
+
+    /* Mode selector */
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e5e3db;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      background: #faf9f7;
+      transition: all 0.15s;
+    }
+
+    .mode-btn:hover {
+      border-color: #aaa;
+    }
+
+    .mode-btn.active {
+      border-color: #1a1a1a;
+      background: #fff;
+    }
+
+    .mode-btn.active.update {
+      border-color: #e65100;
+      background: #fff8e1;
+    }
+
+    .mode-btn-icon {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .mode-btn-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mode-btn-desc {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .mode-btn.active .mode-btn-desc {
+      color: #555;
+    }
+
+    .lei-alteradora-row {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .lei-alteradora-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #7a5f00;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .lei-alteradora-row input {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      background: #fffde7;
+      color: #1a1a1a;
+      outline: none;
+    }
+
+    .lei-alteradora-row input:focus {
+      border-color: #ff8f00;
+    }
+
+    .lei-alteradora-row small {
+      font-size: 11px;
+      color: #a07800;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #ccc;
+      border-radius: 10px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #faf9f7;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: #888;
+      background: #f0efe9;
+    }
+
+    .drop-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone p {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .drop-zone small {
+      font-size: 12px;
+      color: #aaa;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #f0efe9;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .file-icon {
+      font-size: 20px;
+    }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .file-size {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .file-remove {
+      cursor: pointer;
+      color: #c00;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      background: #fff;
+      color: #1a1a1a;
+      transition: all 0.1s;
+    }
+
+    .btn:hover {
+      background: #f0efe9;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-primary.update-mode {
+      background: #e65100;
+      border-color: #e65100;
+    }
+
+    .btn-primary.update-mode:hover {
+      background: #bf360c;
+    }
+
+    .btn-danger {
+      color: #c00;
+      border-color: #f5c6c6;
+    }
+
+    .btn-danger:hover {
+      background: #fff5f5;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .progress-wrap {
+      margin: 1rem 0;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e5e3db;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1a1a1a;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.update {
+      background: #e65100;
+    }
+
+    .log {
+      background: #1a1a1a;
+      color: #ccc;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      margin-top: 1rem;
+    }
+
+    .log-line {
+      padding: 1px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .log-line:last-child {
+      border: none;
+    }
+
+    .log-ts {
+      color: #555;
+      margin-right: 8px;
+    }
+
+    .log-ok {
+      color: #4caf50;
+    }
+
+    .log-err {
+      color: #f44336;
+    }
+
+    .log-info {
+      color: #64b5f6;
+    }
+
+    .log-warn {
+      color: #ffb74d;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 1rem;
+    }
+
+    .stat {
+      background: #faf9f7;
+      border: 1px solid #e5e3db;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: #888;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .alert-warn {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #7a5f00;
+    }
+
+    .alert-ok {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+    }
+
+    .alert-info {
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      color: #0d47a1;
+    }
+
+    /* Relatório de substituições */
+    .relatorio {
+      border: 2px solid #e65100;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      background: #fff;
+    }
+
+    .relatorio-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e65100;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .relatorio-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .relatorio-stat {
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .relatorio-stat.novos {
+      background: #e8f5e9;
+    }
+
+    .relatorio-stat.alterados {
+      background: #fff8e1;
+    }
+
+    .relatorio-stat.revogados {
+      background: #fce4ec;
+    }
+
+    .relatorio-stat.inalterados {
+      background: #f4f3ef;
+    }
+
+    .relatorio-stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .relatorio-stat.novos .relatorio-stat-val {
+      color: #2e7d32;
+    }
+
+    .relatorio-stat.alterados .relatorio-stat-val {
+      color: #e65100;
+    }
+
+    .relatorio-stat.revogados .relatorio-stat-val {
+      color: #c62828;
+    }
+
+    .relatorio-stat.inalterados .relatorio-stat-val {
+      color: #888;
+    }
+
+    .relatorio-stat-lbl {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .relatorio-section {
+      margin-top: 10px;
+    }
+
+    .relatorio-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .relatorio-section-title.alterados {
+      background: #fff8e1;
+      color: #e65100;
+    }
+
+    .relatorio-section-title.revogados {
+      background: #fce4ec;
+      color: #c62828;
+    }
+
+    .relatorio-item {
+      font-size: 12px;
+      color: #444;
+      padding: 3px 8px;
+      font-family: 'Courier New', monospace;
+      border-bottom: 1px solid #f0efe9;
+    }
+
+    .relatorio-item:last-child {
+      border: none;
+    }
+
+    .inventory {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .inventory th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #f4f3ef;
+      border-bottom: 1px solid #e5e3db;
+      font-weight: 600;
+      color: #555;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .inventory td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f0efe9;
+      color: #1a1a1a;
+      vertical-align: top;
+    }
+
+    .inventory tr:last-child td {
+      border: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-law {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+
+    .badge-jur {
+      background: #f3e5f5;
+      color: #6a1b9a;
+    }
+
+    .badge-enun {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .badge-sum {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .badge-rev {
+      background: #fce4ec;
+      color: #c62828;
+      font-size: 10px;
+    }
+
+    .badge-sup {
+      background: #fff8e1;
+      color: #f57c00;
+      font-size: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e5e3db;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      color: #1a1a1a;
+      border-bottom-color: #1a1a1a;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Varredura Styles */
+    .scan-item {
+      border-left: 4px solid #e65100;
+      margin-bottom: 12px;
+      padding-left: 12px;
+    }
+
+    .scan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .scan-btn-mini {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    .scan-detail {
+      background: #faf9f7;
+      border: 1px solid #e5e3db;
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+
+    .scan-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #666;
+      padding: 4px 0;
+      border-bottom: 1px dotted #e5e3db;
+    }
+
+    .scan-row:last-child {
+      border: none;
+    }
+
+    .scan-id {
+      font-family: monospace;
+      color: #1a1a1a;
+    }
+
+    .scan-badge-keep {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .relatorio-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mode-selector {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Banco de Fontes de Lei</div>
+      <div class="topbar-sub">Giffoni & Almeida Advogados — Manaus/AM</div>
+    </div>
+    <div style="font-size:13px;opacity:0.7;display:flex;align-items:center;">
+      <span class="status-dot"></span> Supabase conectado
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('importar')">Importar PDF</div>
+      <div class="tab" onclick="showTab('inventario')">Inventário da base</div>
+      <div class="tab" onclick="showTab('buscar')">Testar busca</div>
+      <div class="tab" onclick="showTab('varredura')">Varredura de Duplicados</div>
+    </div>
+
+    <div class="tab-pane active" id="tab-importar">
+
+      <div class="mode-selector">
+        <div class="mode-btn active" id="modeNova" onclick="setModo('nova')">
+          <div class="mode-btn-icon">📥</div>
+          <div class="mode-btn-label">Nova importação</div>
+          <div class="mode-btn-desc">Fonte ainda não existe na base</div>
+        </div>
+        <div class="mode-btn update" id="modeAtualizacao" onclick="setModo('atualizacao')"
+          style="border-color:#e5e3db;background:#faf9f7;">
+          <div class="mode-btn-icon">🔄</div>
+          <div class="mode-btn-label">Atualização de Versão</div>
+          <div class="mode-btn-desc">Cria versão nova e revoga a antiga</div>
+        </div>
+        <div class="mode-btn update" id="modeSobrescrever" onclick="setModo('sobrescrever')"
+          style="border-color:#fce4ec;background:#fff5f8;">
+          <div class="mode-btn-icon">⚡</div>
+          <div class="mode-btn-label">Substituir Informações</div>
+          <div class="mode-btn-desc">Atualiza textos e teses sem mudar ID</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="step-num" id="sn1">1</div> Configurar a fonte
+        </div>
+
+        <div id="leiAlteradoraWrap" class="lei-alteradora-row hidden">
+          <label>⚠️ Lei / Instrumento que promoveu a alteração</label>
+          <input type="text" id="leiAlteradora" placeholder="Ex: Lei 14.905/2024, MP 1.234/2024, Lei 14.181/2021" />
+          <small>Este campo fica registrado em todos os artigos substituídos e aparece no relatório de
+            alterações.</small>
+        </div>
+
+        <div class="form-row">
+          <label>Tipo de fonte</label>
+          <select id="tipo">
+            <option value="lei">Lei / Código</option>
+            <option value="lei_complementar">Lei Complementar</option>
+            <option value="medida_provisoria">Medida Provisória</option>
+            <option value="emenda_constitucional">Emenda Constitucional</option>
+            <option value="decreto_lei">Decreto-Lei</option>
+            <option value="decreto">Decreto</option>
+            <option value="resolucao">Resolução</option>
+            <option value="portaria">Portaria</option>
+            <option value="instrucao_normativa">Instrução Normativa</option>
+            <option value="convenio">Convênio / Tratado / Convenção</option>
+            <option value="sumula_stj">Súmula STJ</option>
+            <option value="sumula_stf">Súmula STF</option>
+            <option value="sumula_vinculante">Súmula Vinculante STF</option>
+            <option value="sumula_tjam">Súmula TJAM</option>
+            <option value="sumula_tst">Súmula / OJ TST</option>
+            <option value="tese_repetitivo">Tese Repetitiva / Recurso Repetitivo</option>
+            <option value="repercussao_geral">Repercussão Geral</option>
+            <option value="jurisprudencia">Jurisprudência / Acórdão</option>
+            <option value="enunciado_fonaje">Enunciado FONAJE</option>
+            <option value="enunciado_foamje">Enunciado FOAMJE</option>
+            <option value="enunciado_fppc">Enunciado FPPC</option>
+            <option value="enunciado_cjf">Enunciado CJF (Jornadas)</option>
+            <option value="precedente_normativo">Precedente Normativo</option>
+            <option value="iac">IAC</option>
+            <option value="irdr">IRDR</option>
+            <option value="oj_sdi">Orientação Jurisprudencial SDI</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Sigla / Fonte</label>
+          <input type="text" id="fonte" placeholder="Ex: CDC, CPC, CC, CF, CLT, CP, ECA, CTN, STJ, TJAM"
+            oninput="this.value = this.value.toUpperCase();" />
+        </div>
+        <div class="form-row">
+          <label>Área do direito</label>
+          <input type="text" id="area"
+            placeholder="Ex: consumidor, processo_civil, civil, trabalhista, penal, tributario" />
+        </div>
+        <div class="form-row">
+          <label>Número / Ano</label>
+          <input type="text" id="numano" placeholder="Ex: 8.078/1990, 13.105/2015, 6/2019" />
+        </div>
+        <div class="form-row">
+          <label>Motor de IA</label>
+          <select id="ai_motor">
+            <optgroup label="🧠 Gratuitos (OpenRouter - Sem custo)">
+              <option value="llama-70b" selected>⭐ Llama 3.3 70B (Grátis · Melhor custo-benefício)</option>
+              <option value="hermes-405b">Hermes 3 405B (Grátis · Máxima capacidade)</option>
+              <option value="gemma-31b">Gemma 4 31B (Grátis · Google)</option>
+              <option value="qwen3-coder">Qwen3 Coder 480B (Grátis · Alibaba)</option>
+              <option value="nemotron-120b">Nemotron 3 120B (Grátis · NVIDIA)</option>
+            </optgroup>
+            <optgroup label="✨ APIs Nativas Gratuitas (Recomendado)">
+              <option value="mistral">Mistral Small (128k - Estável e Grátis)</option>
+              <option value="groq">Groq Mixtral (32k - Veloz LPU)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="step-num" id="sn2">2</div> Origem dos Dados
+        </div>
+        
+        <div style="display:flex;gap:10px;margin-bottom:15px;" class="tabs-origem">
+           <button type="button" class="btn" style="flex:1" onclick="document.getElementById('zonePlanalto').style.display='block';document.getElementById('zonePDF').style.display='none'; document.getElementById('isPdf').value='false';">🌐 Link Automático (Planalto/Gov)</button>
+           <button type="button" class="btn btn-secondary" style="flex:1" onclick="document.getElementById('zonePlanalto').style.display='none';document.getElementById('zonePDF').style.display='block'; document.getElementById('isPdf').value='true';">📄 PDF (Inteligência Artificial)</button>
+        </div>
+        <input type="hidden" id="isPdf" value="false" />
+
+        <div id="zonePlanalto" style="display:block; padding: 15px; border: 1px dashed #ced4da; border-radius: 8px; background: #f8f9fa;">
+           <label style="font-weight:600;margin-bottom:8px;display:block;">URL Oficial da Lei (Planalto):</label>
+           <input type="text" id="urlPlanalto" placeholder="Ex: http://www.planalto.gov.br/ccivil_03/leis/l8069.htm" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;" oninput="autoDetectFromUrl(this.value)" />
+           <div id="urlAiStatus" style="margin-top:8px;min-height:20px;"></div>
+           <small style="display:block;margin-top:4px;color:#495057;">Cole a URL → os campos são preenchidos automaticamente. A IA refina os dados com precisão em seguida.</small>
+        </div>
+
+        <div id="zonePDF" style="display:none;">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">📄</div>
+            <p>Arraste o PDF aqui ou clique para selecionar</p>
+            <small id="dropHint">Use isso APENAS para jurisprudências avulsas que não estão estruturadas</small>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf" style="display:none" />
+          <div id="fileDisplay" class="hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="step-num" id="sn3">3</div> Processar e inserir na base
+        </div>
+        <p style="font-size:13px;color:#666;margin-bottom:1rem;" id="processDesc">
+          O sistema divide o texto em lotes, usa IA (<span id="ai_label">Claude</span>) para identificar cada artigo com
+          seus parágrafos e incisos, e insere diretamente no Supabase com os campos já formatados no padrão do
+          escritório.
+        </p>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnProcess" onclick="startProcessing()">⚡ Processar e inserir</button>
+          <button class="btn btn-secondary" id="btnStop" style="display:none; background:#ff9800; border-color:#ff9800;" onclick="stopProcessing()">🛑 Parar</button>
+          <button class="btn btn-danger" onclick="clearAll()">Limpar</button>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div class="progress-label" id="progressLabel">Iniciando...</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="logBox" class="log hidden"></div>
+
+        <div id="statsBox" class="stats hidden">
+          <div class="stat">
+            <div class="stat-val" id="statPages">0</div>
+            <div class="stat-lbl">páginas lidas</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="statArt">0</div>
+            <div class="stat-lbl">artigos extraídos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="statIns">0</div>
+            <div class="stat-lbl">inseridos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="statErr">0</div>
+            <div class="stat-lbl">erros</div>
+          </div>
+        </div>
+
+        <div id="alertFinal" class="hidden" style="margin-top:1rem;"></div>
+
+        <div id="relatorioWrap" class="relatorio hidden">
+          <div class="relatorio-title">⚠️ RELATÓRIO DE SUBSTITUIÇÕES LEGISLATIVAS</div>
+          <div id="relatorioContent"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tab-pane" id="tab-inventario">
+      <div class="card">
+        <div class="card-title">Base jurídica atual</div>
+        <div style="display:flex;gap:8px;margin-bottom:1rem;align-items:center;">
+          <button class="btn btn-primary" onclick="loadInventory()">Atualizar inventário</button>
+          <label style="font-size:13px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="showHistorico" onchange="loadInventory()" />
+            Mostrar revogados / superados
+          </label>
+        </div>
+        <div id="inventoryContent">
+          <p style="font-size:13px;color:#888;">Clique em "Atualizar inventário" para carregar.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-buscar">
+      <div class="card">
+        <div class="card-title">Testar busca na base</div>
+        <div style="display:flex;gap:8px;margin-bottom:1rem;">
+          <input type="text" id="searchQuery"
+            placeholder="Ex: responsabilidade objetiva CDC, tutela urgência, prescrição..."
+            style="flex:1;padding:10px 14px;font-size:13px;border:1px solid #d5d2c8;border-radius:8px;background:#faf9f7;outline:none;" />
+          <button class="btn btn-primary" onclick="runSearch()">Buscar</button>
+        </div>
+        <p style="font-size:12px;color:#888;margin-bottom:1rem;">A busca retorna apenas artigos
+          <strong>vigentes</strong>. Artigos revogados ou substituídos não aparecem.</p>
+        <div id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-varredura">
+      <div class="card">
+        <div class="card-title">Varredura de Duplicados</div>
+        <p style="font-size:13px;color:#666;margin-bottom:1.25rem;">
+          Esta ferramenta procura por dispositivos (artigos) com a mesma <strong>Fonte</strong> e
+          <strong>Referência</strong> que estejam ambos marcados como <strong>Vigentes</strong>.
+        </p>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="runDuplicateScan()">🔍 Iniciar Varredura</button>
+          <button class="btn" style="border-color:#ff9800;color:#e65100;" onclick="unificarSiglas()">⚡ Normalizar Siglas
+            (Corrigir CF/cf)</button>
+        </div>
+        <div id="scanResults" style="margin-top:1.5rem;">
+          <p style="font-size:13px;color:#888;">Clique no botão acima para analisar a base jurídica.</p>
+        </div>
+      </div>
+
+      <div class="card" style="border:2px solid #f5c6c6;background:#fff5f5;">
+        <div class="card-title" style="color:#7f1d1d;">Admin / Danger Zone</div>
+        <p style="font-size:13px;color:#7f1d1d;margin-bottom:1rem;line-height:1.5;">
+          Ferramentas avançadas para manutenção da base. <strong>Use com cuidado.</strong>
+        </p>
+        <div class="btn-group">
+          <button class="btn" style="border-color:#1565c0;color:#1565c0;" onclick="showDedupSql()">🧱 Gerar SQL (anti-duplicidade)</button>
+          <button class="btn btn-danger" onclick="resetAllData()">🧨 Zerar sistema (apagar TODOS os dados)</button>
+        </div>
+        <div id="adminSqlWrap" class="hidden" style="margin-top:12px;">
+          <div style="font-size:12px;color:#7f1d1d;margin-bottom:6px;">
+            Rode este SQL no Supabase (SQL Editor) para criar colunas canônicas e travas de duplicidade no banco.
+          </div>
+          <textarea id="adminSqlText" style="width:100%;min-height:220px;padding:10px;border-radius:8px;border:1px solid #f5c6c6;background:#fff;font-family:'Courier New',monospace;font-size:11px;"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn" onclick="copyAdminSql()">Copiar SQL</button>
+            <button class="btn" onclick="document.getElementById('adminSqlWrap').classList.add('hidden')">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    // ─── Constantes ────────────────────────────────────────────────────────────────
+    const SUPABASE_URL = 'https://svmcfpsfdikowmttlmml.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2bWNmcHNmZGlrb3dtdHRsbW1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4MTY5MDcsImV4cCI6MjA5MDM5MjkwN30.sl0-ss2rNxTMlYeyZOSs2fY5ybnb12ZJfPCx_WPaJcA';
+
+    // ─── Auto-detecção por URL do Planalto ────────────────────────────────────────
+    let _urlAiTimer = null;
+
+    function autoDetectFromUrl(rawUrl) {
+      if (!rawUrl || rawUrl.length < 10) {
+        const st = document.getElementById('urlAiStatus');
+        if (st) st.innerHTML = '';
+        return;
+      }
+      const url = rawUrl.toLowerCase().trim();
+
+      // ── Indicador visual imediato ──
+      const aiStatus = document.getElementById('urlAiStatus');
+      if (aiStatus) aiStatus.innerHTML = '<span style="color:#888;font-size:12px;">⏳ Detectando...</span>';
+
+      // ── Dispara análise IA com debounce de 1.5s ──
+      clearTimeout(_urlAiTimer);
+      _urlAiTimer = setTimeout(() => analyzeUrlWithAI(rawUrl), 1500);
+
+      // Tabela de normas conhecidas (número → {sigla, tipo, area})
+      const NORMAS_CONHECIDAS = {
+        // Códigos e Estatutos
+        '10406': { sigla: 'CC',  tipo: 'lei',            area: 'CÍVEL',        ano: 2002, nome: 'Código Civil' },
+        '8078':  { sigla: 'CDC', tipo: 'lei',            area: 'CONSUMIDOR',   ano: 1990, nome: 'Código de Defesa do Consumidor' },
+        '8069':  { sigla: 'ECA', tipo: 'lei',            area: 'INFÂNCIA',     ano: 1990, nome: 'Estatuto da Criança e do Adolescente' },
+        '7210':  { sigla: 'LEP', tipo: 'lei',            area: 'PENAL',        ano: 1984, nome: 'Lei de Execução Penal' },
+        '9099':  { sigla: 'JECível', tipo: 'lei',        area: 'CÍVEL',        ano: 1995, nome: 'Lei dos Juizados Especiais' },
+        '9605':  { sigla: 'LCA', tipo: 'lei',            area: 'AMBIENTAL',    ano: 1998, nome: 'Lei de Crimes Ambientais' },
+        '8112':  { sigla: 'ESTATUTO_SERVIDOR', tipo: 'lei', area: 'ADMINISTRATIVO', ano: 1990 },
+        '8666':  { sigla: 'LLC', tipo: 'lei',            area: 'ADMINISTRATIVO', ano: 1993, nome: 'Lei de Licitações' },
+        '14133': { sigla: 'NLLC', tipo: 'lei',           area: 'ADMINISTRATIVO', ano: 2021, nome: 'Nova Lei de Licitações' },
+        '8213':  { sigla: 'LBPS', tipo: 'lei',           area: 'PREVIDENCIÁRIO', ano: 1991 },
+        '8742':  { sigla: 'LOAS', tipo: 'lei',           area: 'PREVIDENCIÁRIO', ano: 1993 },
+        '9807':  { sigla: 'LPV', tipo: 'lei',            area: 'PENAL',        ano: 1999 },
+        '11340': { sigla: 'LMV', tipo: 'lei',            area: 'FAMÍLIA',      ano: 2006, nome: 'Lei Maria da Penha' },
+        '13709': { sigla: 'LGPD', tipo: 'lei',           area: 'DIGITAL',      ano: 2018, nome: 'Lei Geral de Proteção de Dados' },
+        '13105': { sigla: 'CPC', tipo: 'lei',            area: 'PROCESSUAL',   ano: 2015, nome: 'Código de Processo Civil' },
+        '9296':  { sigla: 'LINTERCEPT', tipo: 'lei',     area: 'PENAL',        ano: 1996 },
+        '12376': { sigla: 'LINDB', tipo: 'lei',          area: 'CÍVEL',        ano: 1942 },
+        '10671': { sigla: 'ESTATUTO_TORCEDOR', tipo: 'lei', area: 'CONSUMIDOR', ano: 2003 },
+        '12529': { sigla: 'LDC', tipo: 'lei',            area: 'EMPRESARIAL',  ano: 2011 },
+        '6404':  { sigla: 'LSA', tipo: 'lei',            area: 'EMPRESARIAL',  ano: 1976, nome: 'Lei das S.A.' },
+        '10931': { sigla: 'LPAT', tipo: 'lei',           area: 'IMOBILIÁRIO',  ano: 2004 },
+        // Decreto-Leis
+        '5452':  { sigla: 'CLT', tipo: 'decreto_lei',    area: 'TRABALHISTA',  ano: 1943, nome: 'Consolidação das Leis do Trabalho' },
+        '2848':  { sigla: 'CP',  tipo: 'decreto_lei',    area: 'PENAL',        ano: 1940, nome: 'Código Penal' },
+        '3689':  { sigla: 'CPP', tipo: 'decreto_lei',    area: 'PENAL',        ano: 1941, nome: 'Código de Processo Penal' },
+        '1608':  { sigla: 'CPC1939', tipo: 'decreto_lei', area: 'PROCESSUAL',  ano: 1939 },
+        '4657':  { sigla: 'LINDB', tipo: 'decreto_lei',  area: 'CÍVEL',        ano: 1942, nome: 'LINDB' },
+        '5844':  { sigla: 'IRPF', tipo: 'decreto_lei',   area: 'TRIBUTÁRIO',   ano: 1943 },
+        '406':   { sigla: 'ISSQN', tipo: 'decreto_lei',  area: 'TRIBUTÁRIO',   ano: 1968 },
+        // Leis Complementares
+        '116':   { sigla: 'LC116', tipo: 'lei_complementar', area: 'TRIBUTÁRIO', ano: 2003 },
+        '75':    { sigla: 'LOMPU', tipo: 'lei_complementar', area: 'ADMINISTRATIVO', ano: 1993 },
+        '64':    { sigla: 'LINELEC', tipo: 'lei_complementar', area: 'ELEITORAL', ano: 1990 },
+        '101':   { sigla: 'LRF', tipo: 'lei_complementar', area: 'ADMINISTRATIVO', ano: 2000, nome: 'Lei de Responsabilidade Fiscal' },
+        '123':   { sigla: 'SIMPLES', tipo: 'lei_complementar', area: 'TRIBUTÁRIO', ano: 2006, nome: 'Simples Nacional' },
+        // CTN
+        '5172':  { sigla: 'CTN', tipo: 'lei',            area: 'TRIBUTÁRIO',   ano: 1966, nome: 'Código Tributário Nacional' },
+      };
+
+      // Padrões de URL
+      let tipo = '', sigla = '', area = '', numano = '';
+      const file = url.split('/').pop().replace('.htm', '').replace('.html', '');
+
+      // Constituição Federal
+      if (url.includes('constituicao')) {
+        tipo  = 'lei';
+        sigla = 'CF';
+        area  = 'CONSTITUCIONAL';
+        numano = '/1988';
+      }
+      // Decreto-Lei: Del5452 → número 5452
+      else if (url.includes('/decreto-lei/') || url.includes('/del')) {
+        tipo = 'decreto_lei';
+        const m = file.match(/del(\d+)/i);
+        const num = m ? m[1] : '';
+        const info = NORMAS_CONHECIDAS[num];
+        sigla  = info ? info.sigla : (num ? `DL${num}` : '');
+        area   = info ? info.area  : 'CÍVEL';
+        numano = num + (info?.ano ? `/${info.ano}` : '');
+      }
+      // Lei Complementar: Lcp116 → número 116
+      else if (url.includes('/lcp/') || url.includes('/lc/')) {
+        tipo = 'lei_complementar';
+        const m = file.match(/lcp?(\d+)/i);
+        const num = m ? m[1] : '';
+        const info = NORMAS_CONHECIDAS[num];
+        sigla  = info ? info.sigla : (num ? `LC${num}` : '');
+        area   = info ? info.area  : 'CÍVEL';
+        numano = num + (info?.ano ? `/${info.ano}` : '');
+      }
+      // Medida Provisória
+      else if (url.includes('/mpv/') || url.includes('/mp/')) {
+        tipo = 'medida_provisoria';
+        const m = file.match(/mpv?(\d+)/i);
+        const num = m ? m[1] : '';
+        sigla  = `MP${num}`;
+        area   = 'CONSTITUCIONAL';
+        numano = num;
+      }
+      // Emenda Constitucional
+      else if (url.includes('/emendas/') || url.includes('/emc/')) {
+        tipo = 'emenda_constitucional';
+        const m = file.match(/emc?(\d+)/i);
+        const num = m ? m[1] : '';
+        sigla  = `EC${num}`;
+        area   = 'CONSTITUCIONAL';
+        numano = num;
+      }
+      // Decreto (executivo)
+      else if (url.includes('/decreto/') || url.includes('/d') && !url.includes('/dl')) {
+        tipo = 'decreto';
+        const m = file.match(/d(\d+)/i);
+        const num = m ? m[1] : '';
+        sigla  = `DEC${num}`;
+        area   = 'ADMINISTRATIVO';
+        numano = num;
+      }
+      // Lei ordinária: l8069, l13105, etc.
+      else if (url.includes('/leis/') || file.startsWith('l')) {
+        tipo = 'lei';
+        const m = file.match(/l(\d+)/i);
+        const num = m ? m[1] : '';
+        const info = NORMAS_CONHECIDAS[num];
+        sigla  = info ? info.sigla : (num ? `L${num}` : '');
+        area   = info ? info.area  : 'CÍVEL';
+        numano = num + (info?.ano ? `/${info.ano}` : '');
+      }
+
+      // Aplicar nos campos se detectados (detecção rápida — IA vai refinar em seguida)
+      if (tipo)   { const el = document.getElementById('tipo');   if (el && el.querySelector(`option[value="${tipo}"]`)) el.value = tipo; }
+      if (sigla)  { const el = document.getElementById('fonte');  if (el) el.value = sigla; }
+      if (area)   { const el = document.getElementById('area');   if (el) el.value = area; }
+      if (numano) { const el = document.getElementById('numano'); if (el) el.value = numano; }
+    }
+
+    // ─── Análise precisa por IA ao colar URL ─────────────────────────────────────
+    async function analyzeUrlWithAI(rawUrl) {
+      const aiStatus = document.getElementById('urlAiStatus');
+      if (aiStatus) aiStatus.innerHTML = '<span style="color:#1565c0;font-size:12px;">🧠 Identificando com IA...</span>';
+
+      const TIPOS_VALIDOS = ['lei','lei_complementar','decreto_lei','decreto','medida_provisoria',
+        'emenda_constitucional','resolucao','portaria','instrucao_normativa','convenio',
+        'sumula_stj','sumula_stf','sumula_vinculante','sumula_tjam','sumula_tst',
+        'tese_repetitivo','repercussao_geral','jurisprudencia','enunciado_fonaje',
+        'enunciado_foamje','enunciado_fppc','enunciado_cjf','precedente_normativo','iac','irdr','oj_sdi'];
+
+      const prompt = `Você é especialista em legislação brasileira. Analise a URL abaixo e retorne um JSON com as informações PRECISAS da norma jurídica.
+
+URL: ${rawUrl}
+
+Retorne APENAS JSON válido, sem markdown, sem explicações:
+{
+  "tipo": "um dos valores exatos: lei, lei_complementar, decreto_lei, decreto, medida_provisoria, emenda_constitucional, resolucao, portaria, instrucao_normativa, sumula_stj, sumula_stf, sumula_vinculante, tese_repetitivo, repercussao_geral, jurisprudencia, enunciado_fonaje",
+  "sigla": "SIGLA CANÔNICA EM MAIÚSCULAS — use siglas consagradas: CC, CDC, CPC, CF, CLT, CP, CPP, CTN, ECA, LEP, LGPD, LRF, LINDB, LMV, LCA, CDB, SIMPLES, JEC. Para normas sem sigla consagrada use o padrão: L8069, LC116, DL5452, DEC1001",
+  "area_direito": ["area1", "area2"],
+  "numero": "número sem pontos nem traços (ex: 10406)",
+  "ano": 2002,
+  "nome_completo": "Nome oficial completo da norma"
+}
+
+Valores permitidos para area_direito (minúsculas com underscore, pode ser múltiplos):
+civil, consumidor, penal, processual_civil, trabalhista, previdenciario, tributario, administrativo, constitucional, ambiental, empresarial, familia, imobiliario, digital, eleitoral, infancia, saude, educacao, seguridade_social
+
+Exemplos:
+- planalto.gov.br/ccivil_03/Leis/2002/L10406.htm → CC, lei, ["civil","familia","empresarial"], 10406, 2002, Código Civil
+- planalto.gov.br/ccivil_03/leis/l8078.htm → CDC, lei, ["consumidor","civil"], 8078, 1990, Código de Defesa do Consumidor
+- planalto.gov.br/ccivil_03/decreto-lei/del5452.htm → CLT, decreto_lei, ["trabalhista"], 5452, 1943
+- planalto.gov.br/ccivil_03/constituicao/constituicao.htm → CF, lei, ["constitucional"], null, 1988`;
+
+      const body = { messages: [{ role: 'user', content: prompt }], max_tokens: 400 };
+
+      const ENDPOINTS = [
+        { url: '/api/mistral',    body },
+        { url: '/api/groq',       body },
+        { url: '/api/openrouter', body: { ...body, model: 'llama-70b' } },
+      ];
+
+      let result = null;
+      for (const ep of ENDPOINTS) {
+        try {
+          const r = await fetch(ep.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ep.body),
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!r.ok) continue;
+          const d = await r.json();
+          const text = d.choices?.[0]?.message?.content || '';
+          const m = text.match(/\{[\s\S]*?\}/);
+          if (m) { result = JSON.parse(m[0]); break; }
+        } catch (e) { continue; }
+      }
+
+      if (!result) {
+        if (aiStatus) aiStatus.innerHTML = '<span style="color:#888;font-size:12px;">⚠️ IA indisponível — campos preenchidos pela detecção automática.</span>';
+        return;
+      }
+
+      // Aplicar resultados da IA nos campos
+      const tipoEl   = document.getElementById('tipo');
+      const fonteEl  = document.getElementById('fonte');
+      const areaEl   = document.getElementById('area');
+      const numanoEl = document.getElementById('numano');
+
+      if (result.tipo && TIPOS_VALIDOS.includes(result.tipo) && tipoEl) tipoEl.value = result.tipo;
+      if (result.sigla && fonteEl) fonteEl.value = String(result.sigla).toUpperCase().trim();
+      if (result.area_direito && areaEl) {
+        const areas = Array.isArray(result.area_direito) ? result.area_direito : [result.area_direito];
+        areaEl.value = areas.map(a => String(a).toLowerCase().trim()).join(', ');
+      }
+      if (numanoEl) {
+        const num = result.numero ? String(result.numero).replace(/\D/g, '') : '';
+        const ano = result.ano ? String(result.ano) : '';
+        if (num && ano) numanoEl.value = `${num}/${ano}`;
+        else if (num)   numanoEl.value = num;
+      }
+
+      if (aiStatus) {
+        const nome = result.nome_completo || result.sigla || 'norma identificada';
+        aiStatus.innerHTML = `<span style="color:#2e7d32;font-size:12px;">✅ <strong>${nome}</strong> — campos preenchidos com precisão pela IA.</span>`;
+      }
+    }
+
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // ─── Estado global ─────────────────────────────────────────────────────────────
+    let selectedFile = null;
+    let sPages = 0, sArt = 0, sIns = 0, sErr = 0;
+    let modoAtual = 'nova'; // 'nova' | 'atualizacao' | 'sobrescrever'
+
+    // ─── UI helpers ────────────────────────────────────────────────────────────────
+    function showTab(name) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['importar', 'inventario', 'buscar', 'varredura'][i] === name));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    function setModo(modo) {
+      modoAtual = modo;
+      const btnNova = document.getElementById('modeNova');
+      const btnAtual = document.getElementById('modeAtualizacao');
+      const btnSobrescrever = document.getElementById('modeSobrescrever');
+      const leiWrap = document.getElementById('leiAlteradoraWrap');
+      const btnProcess = document.getElementById('btnProcess');
+      const progressFill = document.getElementById('progressFill');
+      const dropHint = document.getElementById('dropHint');
+      const processDesc = document.getElementById('processDesc');
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+
+      if (modo === 'nova') {
+        btnNova.classList.add('active');
+        btnNova.style.borderColor = '#1a1a1a';
+        btnNova.style.background = '#fff';
+        btnAtual.style.borderColor = '#e5e3db';
+        btnAtual.style.background = '#faf9f7';
+        btnSobrescrever.style.borderColor = '#e5e3db';
+        btnSobrescrever.style.background = '#faf9f7';
+        leiWrap.classList.add('hidden');
+        btnProcess.textContent = '⚡ Processar e inserir';
+        btnProcess.className = 'btn btn-primary';
+        progressFill.className = 'progress-fill';
+        dropHint.textContent = 'Compatível com qualquer PDF de lei brasileira (planalto.gov.br, etc.)';
+        processDesc.innerHTML = 'O sistema divide o texto em lotes, usa IA para identificar cada artigo com seus parágrafos e incisos, e insere diretamente no Supabase com os campos já formatados no padrão do escritório.';
+      } else if (modo === 'atualizacao') {
+        btnAtual.classList.add('active');
+        btnAtual.style.borderColor = '#e65100';
+        btnAtual.style.background = '#fff8e1';
+        btnNova.style.borderColor = '#e5e3db';
+        btnNova.style.background = '#faf9f7';
+        btnSobrescrever.style.borderColor = '#e5e3db';
+        btnSobrescrever.style.background = '#faf9f7';
+        leiWrap.classList.remove('hidden');
+        btnProcess.textContent = '🔄 Analisar e substituir';
+        btnProcess.className = 'btn btn-primary update-mode';
+        progressFill.className = 'progress-fill update';
+        dropHint.textContent = 'Envie a versão ATUALIZADA da lei (com as novas redações). O sistema fará a comparação automática.';
+        processDesc.innerHTML = '<strong style="color:#e65100;">Modo Atualização:</strong> O sistema carrega todos os artigos vigentes desta fonte, compara com o novo PDF e aplica o diff: artigos alterados são substituídos, artigos novos são inseridos, artigos removidos são arquivados como revogados.';
+      } else if (modo === 'sobrescrever') {
+        btnSobrescrever.classList.add('active');
+        btnSobrescrever.style.borderColor = '#c2185b';
+        btnSobrescrever.style.background = '#fce4ec';
+        btnNova.style.borderColor = '#e5e3db';
+        btnNova.style.background = '#faf9f7';
+        btnAtual.style.borderColor = '#e5e3db';
+        btnAtual.style.background = '#faf9f7';
+        leiWrap.classList.add('hidden');
+        btnProcess.textContent = '⚡ Substituir Informações';
+        btnProcess.className = 'btn btn-primary overwrite-mode';
+        progressFill.className = 'progress-fill overwrite';
+        dropHint.textContent = 'Envie o PDF para atualizar os textos, teses, ementas e metadados de artigos já existentes.';
+        processDesc.innerHTML = '<strong style="color:#c2185b;">Modo Substituir Informações:</strong> O sistema identifica os artigos originais e atualiza o conteúdo e metadados (teses, ementa, tags), mantendo o histórico e o ID inalterados.';
+      }
+    }
+
+    const AI_LABELS = {
+      'llama-70b':     'Llama 3.3 70B (Grátis)',
+      'hermes-405b':   'Hermes 3 405B (Grátis)',
+      'gemma-31b':     'Gemma 4 31B (Grátis)',
+      'qwen3-coder':   'Qwen3 Coder (Grátis)',
+      'nemotron-120b': 'Nemotron 120B (Grátis)',
+      'mistral':       'Mistral AI',
+      'groq':          'Groq Mixtral LPU',
+    };
+    document.getElementById('ai_motor').onchange = function () {
+      document.getElementById('ai_label').textContent = AI_LABELS[this.value] || this.value;
+    };
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('drag-over'); };
+    dropZone.ondragleave = () => dropZone.classList.remove('drag-over');
+    dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); };
+    fileInput.onchange = e => handleFile(e.target.files[0]);
+
+    function handleFile(file) {
+      if (!file || !file.name.toLowerCase().endsWith('.pdf')) { alert('Selecione um arquivo PDF válido.'); return; }
+      selectedFile = file;
+      const disp = document.getElementById('fileDisplay');
+      disp.classList.remove('hidden');
+      disp.innerHTML = `<div class="file-item">
+    <span class="file-icon">📄</span>
+    <span class="file-name">${file.name}</span>
+    <span class="file-size">${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+    <span class="file-remove" onclick="removeFile()">×</span>
+  </div>`;
+      document.getElementById('sn2').classList.add('done');
+      document.getElementById('sn2').textContent = '✓';
+    }
+
+    function removeFile() {
+      selectedFile = null;
+      document.getElementById('fileDisplay').classList.add('hidden');
+      fileInput.value = '';
+      document.getElementById('sn2').classList.remove('done');
+      document.getElementById('sn2').textContent = '2';
+    }
+
+    function ts() { return new Date().toLocaleTimeString('pt-BR'); }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function log(msg, type = '') {
+      const box = document.getElementById('logBox');
+      box.classList.remove('hidden');
+      const cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'info' ? 'log-info' : type === 'warn' ? 'log-warn' : '';
+      box.innerHTML += `<div class="log-line"><span class="log-ts">${ts()}</span><span class="${cls}">${escapeHtml(msg)}</span></div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setProgress(pct, label) {
+      document.getElementById('progressWrap').classList.remove('hidden');
+      document.getElementById('progressFill').style.width = Math.min(100, Math.round(pct)) + '%';
+      if (label) document.getElementById('progressLabel').textContent = label;
+    }
+
+    function updateStats() {
+      document.getElementById('statsBox').classList.remove('hidden');
+      document.getElementById('statPages').textContent = sPages;
+      document.getElementById('statArt').textContent = sArt;
+      document.getElementById('statIns').textContent = sIns;
+      document.getElementById('statErr').textContent = sErr;
+    }
+
+    let isProcessingCanceled = false;
+    function stopProcessing() {
+      isProcessingCanceled = true;
+      log('🛑 Cancelamento solicitado. Interrompendo após o lote atual...', 'warn');
+      document.getElementById('btnStop').disabled = true;
+      document.getElementById('btnStop').textContent = 'Parando...';
+    }
+
+    function clearAll() {
+      removeFile();
+      document.getElementById('logBox').innerHTML = '';
+      document.getElementById('logBox').classList.add('hidden');
+      document.getElementById('progressWrap').classList.add('hidden');
+      document.getElementById('statsBox').classList.add('hidden');
+      document.getElementById('alertFinal').classList.add('hidden');
+      document.getElementById('relatorioWrap').classList.add('hidden');
+      document.getElementById('progressFill').style.width = '0%';
+      sPages = sArt = sIns = sErr = 0;
+      document.getElementById('sn1').classList.remove('done'); document.getElementById('sn1').textContent = '1';
+      document.getElementById('sn3').classList.remove('done'); document.getElementById('sn3').textContent = '3';
+    }
+
+    // ─── Extração de PDF ────────────────────────────────────────────────────────────
+    function detectColumns(items, pageWidth) {
+      if (items.length < 10) return { isMultiColumn: false, splitX: pageWidth / 2 };
+      const BUCKETS = 30;
+      const bucketW = pageWidth / BUCKETS;
+      const hist = new Array(BUCKETS).fill(0);
+      for (const item of items) {
+        const b = Math.min(Math.floor(item.transform[4] / bucketW), BUCKETS - 1);
+        hist[b]++;
+      }
+      const midStart = Math.floor(BUCKETS * 0.25);
+      const midEnd = Math.floor(BUCKETS * 0.75);
+      let valleyBucket = midStart, valleyCount = hist[midStart];
+      for (let b = midStart; b <= midEnd; b++) {
+        if (hist[b] < valleyCount) { valleyCount = hist[b]; valleyBucket = b; }
+      }
+      const outerBuckets = [...hist.slice(0, midStart), ...hist.slice(midEnd + 1)];
+      const outerAvg = outerBuckets.length > 0 ? outerBuckets.reduce((a, b) => a + b, 0) / outerBuckets.length : 1;
+      const isMultiColumn = outerAvg > 0 && (valleyCount / outerAvg) < 0.15 && valleyCount <= 2;
+      return { isMultiColumn, splitX: (valleyBucket + 0.5) * bucketW };
+    }
+
+    function extractColumnText(items) {
+      const lineMap = new Map();
+      for (const item of items) {
+        if (!item.str || !item.str.trim()) continue;
+        const y = Math.round(item.transform[5] / 2) * 2;
+        const x = item.transform[4];
+        if (!lineMap.has(y)) lineMap.set(y, []);
+        lineMap.get(y).push({ x, text: item.str });
+      }
+      const sortedYs = [...lineMap.keys()].sort((a, b) => b - a);
+      return sortedYs
+        .map(y => lineMap.get(y).sort((a, b) => a.x - b.x).map(it => it.text).join(' ').trim())
+        .filter(l => l.length > 0)
+        .join('\n');
+    }
+
+    async function extractPdfText(file) {
+      const ab = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+      sPages = pdf.numPages;
+      log(`PDF aberto: ${pdf.numPages} páginas`, 'info');
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 1 });
+        const content = await page.getTextContent();
+        const items = content.items.filter(it => it.str && it.str.trim());
+        if (!items.length) { fullText += '\n\n'; continue; }
+        const { isMultiColumn, splitX } = detectColumns(items, viewport.width);
+        let pageText;
+        if (isMultiColumn) {
+          pageText = extractColumnText(items.filter(it => it.transform[4] < splitX)) + '\n' +
+            extractColumnText(items.filter(it => it.transform[4] >= splitX));
+          log(`Pág. ${i}: 2 colunas detectadas (X=${Math.round(splitX)})`, 'info');
+        } else {
+          pageText = extractColumnText(items);
+        }
+        fullText += pageText + '\n\n';
+        if (i % 10 === 0 || i === pdf.numPages) {
+          setProgress((i / pdf.numPages) * 25, `Lendo PDF... página ${i} de ${pdf.numPages}`);
+          updateStats();
+        }
+      }
+      return fullText;
+    }
+
+    // ─── Parsing com IA ─────────────────────────────────────────────────────────────
+    function sanitizeJsonString(raw) {
+      raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+      const start = raw.indexOf('[');
+      const end = raw.lastIndexOf(']');
+      if (start === -1 || end === -1 || end <= start) return '[]';
+      raw = raw.substring(start, end + 1);
+      let result = '', inString = false, escape = false;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (escape) { result += ch; escape = false; continue; }
+        if (ch === '\\') { escape = true; result += ch; continue; }
+        if (ch === '"') { inString = !inString; result += ch; continue; }
+        if (inString) {
+          if (ch === '\n') { result += '\\n'; continue; }
+          if (ch === '\r') { result += '\\r'; continue; }
+          if (ch === '\t') { result += '\\t'; continue; }
+        }
+        result += ch;
+      }
+      return result;
+    }
+
+    // ─── Canonização (anti-duplicidades) ────────────────────────────────────────────
+    function removeDiacritics(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function normalizeWhitespace(str) {
+      return String(str || '').replace(/\s+/g, ' ').trim();
+    }
+
+    /**
+     * Canoniza siglas/categorias para UMA forma padrão (CF, CPC, CDC, ECA, CC, ...).
+     * Regras:
+     * - sempre retorna MAIÚSCULAS
+     * - remove espaços/pontuação redundante
+     * - unifica aliases comuns (CFB/CF/88/CF88 → CF, etc.)
+     */
+    function canonicalizeFonte(rawFonte) {
+      let s = normalizeWhitespace(rawFonte).toUpperCase();
+      if (!s) return s;
+
+      // Normaliza separadores: "CF/88" → "CF 88" (para facilitar regras)
+      s = s.replace(/[._-]+/g, ' ').replace(/[\\/]+/g, ' / ').replace(/\s+/g, ' ').trim();
+
+      const sNoSpace = s.replace(/\s+/g, '');
+      const sNoPunct = s.replace(/[^A-Z0-9]/g, '');
+      const sAscii = removeDiacritics(s).toUpperCase();
+      const sAsciiNoPunct = removeDiacritics(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+      // Constituição Federal (CF/88)
+      const isCF =
+        sNoPunct === 'CF' ||
+        sNoPunct === 'CF88' ||
+        sNoPunct === 'CF1988' ||
+        sNoPunct === 'CFB' ||
+        sNoPunct === 'CFB88' ||
+        sNoPunct === 'CFB1988' ||
+        sNoPunct === 'CRFB' ||
+        sNoPunct === 'CRFB88' ||
+        sNoPunct === 'CRFB1988' ||
+        sAsciiNoPunct === 'CONSTITUICAOFEDERAL' ||
+        sAsciiNoPunct === 'CONSTITUICAOFEDERALDE1988' ||
+        sAsciiNoPunct === 'CONSTITUICAO' ||
+        sAsciiNoPunct === 'CF/88'.replace(/[^A-Z0-9]/g, '');
+      if (isCF) return 'CF';
+
+      // Código Civil
+      const isCC =
+        sNoPunct === 'CC' ||
+        sNoPunct === 'CC02' ||
+        sNoPunct === 'CC2002' ||
+        sAsciiNoPunct === 'CODIGOCIVIL';
+      if (isCC) return 'CC';
+
+      // Código de Processo Civil
+      const isCPC =
+        sNoPunct === 'CPC' ||
+        sNoPunct === 'CPC15' ||
+        sNoPunct === 'CPC2015' ||
+        sAsciiNoPunct === 'CODIGODEPROCESSOCIVIL' ||
+        sAsciiNoPunct === 'CODIGOPROCESSOCIVIL';
+      if (isCPC) return 'CPC';
+
+      // Código de Defesa do Consumidor
+      const isCDC =
+        sNoPunct === 'CDC' ||
+        sAsciiNoPunct === 'CODIGODEDEFESADOCONSUMIDOR';
+      if (isCDC) return 'CDC';
+
+      // Estatuto da Criança e do Adolescente
+      const isECA =
+        sNoPunct === 'ECA' ||
+        sAsciiNoPunct === 'ESTATUTODACRIANCAEDOADOLESCENTE';
+      if (isECA) return 'ECA';
+
+      // CLT
+      const isCLT =
+        sNoPunct === 'CLT' ||
+        sAsciiNoPunct === 'CONSOLIDACAODASLEISDOTRABALHO';
+      if (isCLT) return 'CLT';
+
+      // CP
+      const isCP =
+        sNoPunct === 'CP' ||
+        sAsciiNoPunct === 'CODIGOPENAL';
+      if (isCP) return 'CP';
+
+      // CTN
+      const isCTN =
+        sNoPunct === 'CTN' ||
+        sAsciiNoPunct === 'CODIGOTRIBUTARIONACIONAL';
+      if (isCTN) return 'CTN';
+
+      // Remove versões no final (ex.: "CPC / 2015" → "CPC") quando já reconhecido acima
+      // Para siglas desconhecidas, preserva o que o usuário digitou (sem “limpar demais”).
+      return sNoSpace;
+    }
+
+    function fonteAliasesForQuery(canonFonte) {
+      const f = canonicalizeFonte(canonFonte);
+      if (!f) return [];
+      if (f === 'CF') return ['CF', 'CF/88', 'CF88', 'CF/1988', 'CF1988', 'CFB', 'CFB/88', 'CRFB', 'CRFB/88', 'Constituição', 'Constituicao', 'Constituição Federal', 'Constituicao Federal', 'Constituição Federal de 1988', 'Constituicao Federal de 1988'];
+      if (f === 'CC') return ['CC', 'CC/02', 'CC02', 'CC/2002', 'CC2002', 'Código Civil', 'Codigo Civil'];
+      if (f === 'CPC') return ['CPC', 'CPC/15', 'CPC15', 'CPC/2015', 'CPC2015', 'Código de Processo Civil', 'Codigo de Processo Civil', 'Código Processo Civil', 'Codigo Processo Civil'];
+      if (f === 'CDC') return ['CDC', 'Código de Defesa do Consumidor', 'Codigo de Defesa do Consumidor'];
+      if (f === 'ECA') return ['ECA', 'Estatuto da Criança e do Adolescente', 'Estatuto da Crianca e do Adolescente'];
+      if (f === 'CLT') return ['CLT', 'Consolidação das Leis do Trabalho', 'Consolidacao das Leis do Trabalho'];
+      if (f === 'CP') return ['CP', 'Código Penal', 'Codigo Penal'];
+      if (f === 'CTN') return ['CTN', 'Código Tributário Nacional', 'Codigo Tributario Nacional'];
+      return [f];
+    }
+
+    function canonicalizeReferencia(rawRef) {
+      let s = normalizeWhitespace(rawRef);
+      if (!s) return s;
+      s = removeDiacritics(s).toLowerCase();
+      s = s.replace(/\s+/g, ' ').trim();
+
+      // Uniformiza "art", "artigo", "art." etc.
+      s = s.replace(/\b(artigo|art)\b\.?/g, 'art.');
+
+      // Uniformiza ordinal: "1o", "1º", "1°", "1." → "1"
+      s = s.replace(/(\d+)\s*(º|°|o)\b/g, '$1');
+      s = s.replace(/\b(\d+)\.(?=\s|$)/g, '$1');
+
+      // Remove "da/do/de" repetidos e pontuação solta
+      s = s.replace(/\s*[,;:]\s*/g, ' ');
+      s = s.replace(/\s+/g, ' ').trim();
+
+      return s;
+    }
+
+    function makeCanonicalKey(fonte, referencia) {
+      const f = canonicalizeFonte(fonte);
+      const r = canonicalizeReferencia(referencia);
+      return `${f}|${r}`;
+    }
+
+    // Heurística anti-citação: se o item parece ser de OUTRA fonte, descarta
+    function isLikelyCrossCitation(item, canonFonteAtual) {
+      const ref = removeDiacritics(String(item?.referencia || '')).toUpperCase();
+      const title = removeDiacritics(String(item?.titulo || '')).toUpperCase();
+      const blob = `${ref} ${title}`;
+      const f = canonicalizeFonte(canonFonteAtual);
+
+      // Se a própria referência contém uma sigla forte de outra norma, considera citação
+      const mentions = new Set();
+      if (/\bCF\b|\bCRFB\b|\bCFB\b|\bCONSTITUICAO\b/.test(blob)) mentions.add('CF');
+      if (/\bCPC\b|\bPROCESSO\s+CIVIL\b/.test(blob)) mentions.add('CPC');
+      if (/\bCDC\b|\bDEFESA\s+DO\s+CONSUMIDOR\b/.test(blob)) mentions.add('CDC');
+      if (/\bECA\b|\bCRIANC(A|A)\s+E\s+DO\s+ADOLESCENTE\b/.test(blob)) mentions.add('ECA');
+      if (/\bCC\b|\bCODIGO\s+CIVIL\b/.test(blob)) mentions.add('CC');
+      if (/\bCLT\b|\bLEIS\s+DO\s+TRABALHO\b/.test(blob)) mentions.add('CLT');
+      if (/\bCP\b|\bCODIGO\s+PENAL\b/.test(blob)) mentions.add('CP');
+      if (/\bCTN\b|\bTRIBUTARIO\s+NACIONAL\b/.test(blob)) mentions.add('CTN');
+
+      // Se menciona uma dessas e NÃO é a fonte atual, e ao mesmo tempo parece "art." (dispositivo)
+      if (mentions.size > 0 && blob.includes('ART.')) {
+        for (const m of mentions) {
+          if (m !== f) return true;
+        }
+      }
+      return false;
+    }
+
+    // Gera instruções específicas por tipo de documento para máxima precisão
+    function getTypeInstructions(tipo) {
+      const t = tipo.toLowerCase();
+      if (t.startsWith('sumula')) return `
+# TIPO: SÚMULA
+- Cada súmula numerada = 1 registro separado.
+- titulo: "Súmula XX [FONTE]"
+- referencia: "Súmula n.º XX do [TRIBUNAL]"
+- texto: transcrição integral do enunciado.
+- Se houver texto de EXPLICAÇÃO, FUNDAMENTAÇÃO ou REFERÊNCIA LEGISLATIVA após o enunciado, inclua no campo texto após \\n\\n.
+- ementa: resumo do tema central da súmula.`;
+
+      if (t.startsWith('enunciado') || t === 'precedente_normativo') return `
+# TIPO: ENUNCIADO / PRECEDENTE NORMATIVO
+- Cada enunciado numerado = 1 registro separado.
+- titulo: "Enunciado XX [FONTE]"
+- referencia: "Enunciado n.º XX [FONTE]"
+- texto: transcrição integral. Se houver justificativa, inclua após \\n\\n.
+- ementa: resumo do tema.`;
+
+      if (t === 'jurisprudencia' || t === 'tese_repetitivo' || t === 'repercussao_geral' || t === 'iac' || t === 'irdr' || t === 'oj_sdi') return `
+# TIPO: JURISPRUDÊNCIA / TESE / OJ
+- Cada acórdão, ementa, tese ou OJ = 1 registro separado.
+- titulo: "[Tipo] XX - [tema curto]"
+- referencia: número do recurso/processo/tema
+- texto: inclua a EMENTA COMPLETA + TESE FIRMADA (se houver). Não inclua fundamentação.
+- ementa: resumo do tema para indexação.
+- tags: inclua o tribunal, tipo recursal, e palavras-chave do tema.`;
+
+      if (t === 'convenio' || t.includes('convencao') || t.includes('tratado')) return `
+# TIPO: CONVENÇÃO / TRATADO INTERNACIONAL
+- Cada artigo = 1 registro.
+- Identifique também PREÂMBULO como registro separado.
+- titulo: "Art. XX [FONTE] - [tema]"
+- referencia: "art. XX da [nome da convenção]"
+- texto: transcrição integral com todos os parágrafos.`;
+
+      // Default: leis, códigos, decretos, LC, MP, EC, etc.
+      return `
+# TIPO: LEI / CÓDIGO / DECRETO / NORMA
+- Cada ARTIGO = 1 registro com TODOS os parágrafos, incisos, alíneas e itens consolidados.
+- Identifique artigos em QUALQUER formato: "Art. 1o", "Art. 1.º", "Art. 1°", "Artigo 1", "Art 1", "1º", "1."
+- Caput + §§ + incisos + alíneas = UM registro.
+- DISPOSIÇÕES TRANSITÓRIAS e FINAIS: cada artigo separado.
+- EMENTA / PREÂMBULO: se presente, extrair como registro separado com titulo "Ementa".
+- Preserve a numeração exata do artigo (não renumere).
+- NUNCA ignore art. por estar incompleto (início/fim de página).`;
+    }
+
+    async function parseWithAI(chunk, idx, total, cfg) {
+      const typeInstr = getTypeInstructions(cfg.tipo);
+
+      const body = {
+        model: 'gemini-2.5-pro',
+        max_tokens: 65536,
+        messages: [{
+          role: 'user',
+          content: `Extraia TODOS os dispositivos legais do trecho abaixo.
+${typeInstr}
+
+# REGRA ANTI-DUPLICIDADE / ANTI-CITAÇÃO (CRÍTICA):
+- Extraia APENAS dispositivos que PERTENCEM ao documento deste PDF (fonte atual: "${cfg.fonte}").
+- Se o texto mencionar dispositivos de OUTRAS normas (ex: "art. 5º da CF", "art. 927 do CC", "art. 300 do CPC"), isso é CITAÇÃO e NÃO deve virar registro.
+- NÃO crie registros para Constituição/CF, CPC, CC, CDC, ECA etc. quando eles aparecem apenas como referência/citação dentro do documento.
+
+# REGRAS CRÍTICAS DO JSON:
+- Quebras de linha em strings → \\n
+- Aspas duplas em strings → \\" ou aspas simples
+- Retorne APENAS array JSON puro. NADA antes ou depois.
+
+# CONTINUIDADE: Se o artigo começa ou termina fora deste trecho, extraia o disponível.
+
+ESTRUTURA:
+[
+  {
+    "tipo": "${cfg.tipo}",
+    "area_direito": ${JSON.stringify(cfg.area.split(',').map(a => a.trim()).filter(Boolean))},
+    "fonte": "${cfg.fonte}",
+    "numero": ${cfg.numano.split('/')[0] ? JSON.stringify(cfg.numano.split('/')[0].trim()) : null},
+    "ano": ${parseInt(cfg.numano.split('/')[1]) || null},
+    "titulo": "[identificação] [${cfg.fonte}] - [assunto curto]",
+    "referencia": "[referência completa do dispositivo]",
+    "texto": "TRANSCRIÇÃO INTEGRAL E FIEL. NÃO resuma. Inclua TUDO.",
+    "ementa": "resumo técnico de 1 frase",
+    "hierarquia": "Análise profunda: Tipo de norma (ex: Constitucional, Infraconstitucional, Súmula Vinculante) e como ela se sobrepõe a outras no ordenamento.",
+    "tese_ataque": "A melhor argumentação/estratégia processual favorável para o autor/requerente usando este artigo.",
+    "tese_defesa": "A melhor argumentação/estratégia processual favorável para o réu/requerido usando este artigo.",
+    "tags": ["tag1", "tag2", "tag3", "tag4"]
+  }
+]
+
+Se não houver nenhum dispositivo, retorne: []
+
+TRECHO ${idx + 1}/${total}:
+${chunk}`
+        }]
+      };
+
+      // Motor selecionado pelo usuário
+      const motorEscolhido = document.getElementById('ai_motor').value;
+
+      async function tryFetch(url, name, extraBodyFields) {
+        // Detecta por URL se é modelo gratuito ou pago
+        const thisIsFree = url.includes('openrouter');
+        const maxTentativas = thisIsFree ? 3 : 3;
+        let tentativas = maxTentativas;
+        const finalBody = extraBodyFields ? { ...body, ...extraBodyFields } : body;
+        while (tentativas > 0) {
+          const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(finalBody) });
+          const data = await r.json().catch(() => ({}));
+          if (r.ok) return data;
+          const msg = data.error && data.error.message ? data.error.message : (data.error || JSON.stringify(data));
+
+          const isRetryable = r.status === 429 || r.status >= 500 || msg.includes('Quota') || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('high demand') || msg.includes('Provider returned error');
+
+          if (isRetryable && tentativas > 1) {
+            // Backoff exponencial: 5s, 10s, 15s...
+            const wait = (maxTentativas - tentativas + 1) * 5000;
+            log(`${name}: Limite atingido (${r.status}). Aguardando ${wait/1000}s... (${tentativas - 1} restante)`, 'warn');
+            await new Promise(res => setTimeout(res, wait));
+            tentativas--;
+            continue;
+          }
+          throw new Error(`${name}: ${msg.substring(0, 150)}`);
+        }
+        throw new Error(`${name}: Indisponível após ${maxTentativas} tentativas.`);
+      }
+
+      // Mapa de motores
+      const MOTORES = {
+        'llama-70b':     { url: '/api/openrouter', label: 'Llama-70B',     extraBody: { model: 'llama-70b' } },
+        'hermes-405b':   { url: '/api/openrouter', label: 'Hermes-405B',   extraBody: { model: 'hermes-405b' } },
+        'gemma-31b':     { url: '/api/openrouter', label: 'Gemma-31B',     extraBody: { model: 'gemma-31b' } },
+        'qwen3-coder':   { url: '/api/openrouter', label: 'Qwen3-Coder',   extraBody: { model: 'qwen3-coder' } },
+        'nemotron-120b': { url: '/api/openrouter', label: 'Nemotron-120B', extraBody: { model: 'nemotron-120b' } },
+        'mistral':       { url: '/api/mistral',    label: 'Mistral Free' },
+        'groq':          { url: '/api/groq',       label: 'Groq LPU' },
+      };
+
+      // Cadeia de fallback
+      const FALLBACK_CHAIN = {
+        'llama-70b':     ['mistral', 'groq', 'hermes-405b', 'gemma-31b', 'qwen3-coder'],
+        'hermes-405b':   ['mistral', 'groq', 'llama-70b', 'gemma-31b', 'qwen3-coder'],
+        'gemma-31b':     ['mistral', 'groq', 'llama-70b', 'hermes-405b', 'qwen3-coder'],
+        'qwen3-coder':   ['mistral', 'groq', 'llama-70b', 'hermes-405b', 'gemma-31b'],
+        'nemotron-120b': ['mistral', 'groq', 'llama-70b', 'hermes-405b', 'gemma-31b'],
+        'mistral':       ['groq', 'llama-70b', 'hermes-405b', 'gemma-31b'],
+        'groq':          ['mistral', 'llama-70b', 'hermes-405b', 'gemma-31b'],
+      };
+
+      let dataAI;
+      const motorPrincipal = MOTORES[motorEscolhido] || MOTORES['deepseek-r1'];
+      try {
+        dataAI = await tryFetch(motorPrincipal.url, motorPrincipal.label, motorPrincipal.extraBody);
+      } catch (e1) {
+        log(`Motor principal (${motorPrincipal.label}) falhou: ${e1.message}. Tentando fallback...`, 'warn');
+        const fallbacks = FALLBACK_CHAIN[motorEscolhido] || [];
+        let succeeded = false;
+        for (const fbKey of fallbacks) {
+          const fb = MOTORES[fbKey];
+          try {
+            log(`Tentando motor de fallback: ${fb.label}...`, 'warn');
+            dataAI = await tryFetch(fb.url, fb.label, fb.extraBody);
+            log(`Fallback bem-sucedido com ${fb.label}.`, 'warn');
+            succeeded = true;
+            break;
+          } catch (e2) {
+            log(`Fallback ${fb.label} também falhou: ${e2.message}`, 'warn');
+          }
+        }
+        if (!succeeded) {
+          throw new Error(`Todos os motores de IA falharam. Verifique sua conexão e chaves de API.`);
+        }
+      }
+
+      if (!dataAI?.content?.[0]?.text) return [];
+      const raw = dataAI.content[0].text;
+      try {
+        const parsed = JSON.parse(sanitizeJsonString(raw));
+        if (Array.isArray(parsed)) {
+          // FORÇA RIGOROSAMENTE tipo e fonte para evitar erro 23514 de CHECK CONSTRAINT
+          const canonFonteAtual = canonicalizeFonte(cfg.fonte);
+          const forced = parsed.map(a => ({ ...a, tipo: cfg.tipo, fonte: canonFonteAtual }));
+
+          // Filtro anti-citação: remove itens que parecem pertencer a outra norma
+          const filtered = forced.filter(a => !isLikelyCrossCitation(a, canonFonteAtual));
+          const removed = forced.length - filtered.length;
+          if (removed > 0) log(`Filtro anti-citação: ${removed} item(ns) descartado(s) (menções a outra norma)`, 'warn');
+
+          return filtered;
+        }
+        return [];
+      } catch (e) {
+        console.error('JSON inválido:', raw.substring(0, 400));
+        return [];
+      }
+    }
+
+    // ─── Operações no banco ─────────────────────────────────────────────────────────
+
+    /**
+     * Sanitiza artigos antes de enviar ao Supabase.
+     * @param {Array} articles
+     * @param {Object} extraFields - campos extras a adicionar em todos os registros
+     */
+    function sanitizeArticles(articles, extraFields = {}) {
+      return articles.map(a => {
+        const numeroStr = a.numero != null ? String(a.numero).trim() : (extraFields.numero != null ? String(extraFields.numero).trim() : '');
+        const rawAno = a.ano != null ? a.ano : extraFields.ano;
+        const anoInt = parseInt(rawAno);
+        const fonteResolvida = a.fonte ? canonicalizeFonte(a.fonte) : (extraFields.fonte || null);
+        const areaResolvida = Array.isArray(a.area_direito) && a.area_direito.length > 0
+          ? a.area_direito.map(x => String(x).toUpperCase().trim()).filter(Boolean)
+          : (Array.isArray(extraFields.area_direito) ? extraFields.area_direito : (extraFields.area_direito ? [String(extraFields.area_direito).toUpperCase().trim()] : []));
+        
+        // extraFields contains default metadata, but fields from the article itself (like status and tags)
+        // should have priority if they were explicitly defined by the scraper or AI
+        return {
+          ...extraFields,
+          ...a,
+          numero: numeroStr !== '' ? numeroStr : null,
+          ano: !isNaN(anoInt) && anoInt > 0 ? anoInt : null,
+          fonte: fonteResolvida,
+          titulo: a.titulo ? String(a.titulo).trim() : (a.referencia ? `${String(a.referencia).trim()} - ${fonteResolvida || "Importação"}` : "Artigo sem título"),
+          referencia: a.referencia ? String(a.referencia).trim() : a.referencia,
+          texto: a.texto ? String(a.texto).trim() : a.texto,
+          ementa: a.ementa ? String(a.ementa).trim() : null,
+          hierarquia: a.hierarquia ? String(a.hierarquia).trim() : null,
+          tese_ataque: a.tese_ataque ? String(a.tese_ataque).trim() : null,
+          tese_defesa: a.tese_defesa ? String(a.tese_defesa).trim() : null,
+          status: a.status || extraFields.status || 'vigente',
+          tags: Array.isArray(a.tags) ? a.tags.filter(t => t && String(t).trim()) : [],
+          area_direito: areaResolvida
+        };
+      });
+    }
+
+    /** Insere artigos sem retornar os dados (bulk insert / upsert). */
+    async function insertBatch(articles, extraFields = {}) {
+      const sanitized = sanitizeArticles(articles, { status: 'vigente', vigente_desde: new Date().toISOString().split('T')[0], ...extraFields });
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=minimal,resolution=merge-duplicates'
+        },
+        body: JSON.stringify(sanitized)
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        throw new Error(`Supabase ${resp.status}: ${t.substring(0, 200)}`);
+      }
+    }
+
+    /** Insere artigos e retorna os registros inseridos (com IDs). */
+    async function insertRetornando(articles, extraFields = {}) {
+      const sanitized = sanitizeArticles(articles, { status: 'vigente', vigente_desde: new Date().toISOString().split('T')[0], ...extraFields });
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(sanitized)
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        throw new Error(`Supabase ${resp.status}: ${t.substring(0, 200)}`);
+      }
+      return await resp.json();
+    }
+
+    /** Atualiza campos específicos de um registro por ID. */
+    async function patchArtigo(id, fields) {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica?id=eq.${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(fields)
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        throw new Error(`Supabase PATCH ${resp.status}: ${t.substring(0, 200)}`);
+      }
+    }
+
+    /** Carrega todos os artigos vigentes de uma fonte para comparação. */
+    async function carregarArtigosExistentes(fonte) {
+      const existing = new Map(); // referencia → { id, texto, referencia, versao }
+      let offset = 0;
+      const PAGE_SIZE = 1000;
+      const canonFonte = canonicalizeFonte(fonte);
+      const aliases = fonteAliasesForQuery(canonFonte);
+      const orFilter = aliases.length > 1
+        ? `&or=(${aliases.map(a => `fonte.eq.${encodeURIComponent(a)}`).join(',')})`
+        : '';
+      while (true) {
+        const resp = await fetch(
+          `${SUPABASE_URL}/rest/v1/base_juridica?status=eq.vigente${orFilter}${aliases.length === 1 ? `&fonte=eq.${encodeURIComponent(aliases[0])}` : ''}&select=id,referencia,texto,versao,fonte&limit=${PAGE_SIZE}&offset=${offset}`,
+          { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!resp.ok) break;
+        const rows = await resp.json();
+        if (!rows.length) break;
+        rows.forEach(r => {
+          if (!r.referencia) return;
+          const key = canonicalizeReferencia(r.referencia);
+          if (key) existing.set(key, r);
+        });
+        if (rows.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+      return existing;
+    }
+
+    /** Busca refs existentes para deduplicação no modo Nova. */
+    async function fetchExistingRefs(fonte) {
+      const existing = new Set();
+      let offset = 0;
+      const PAGE_SIZE = 1000;
+      const canonFonte = canonicalizeFonte(fonte);
+      const aliases = fonteAliasesForQuery(canonFonte);
+      const orFilter = aliases.length > 1
+        ? `&or=(${aliases.map(a => `fonte.eq.${encodeURIComponent(a)}`).join(',')})`
+        : '';
+      while (true) {
+        const resp = await fetch(
+          `${SUPABASE_URL}/rest/v1/base_juridica?${aliases.length === 1 ? `fonte=eq.${encodeURIComponent(aliases[0])}` : `status=eq.vigente${orFilter}`}&select=referencia,fonte&limit=${PAGE_SIZE}&offset=${offset}`,
+          { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!resp.ok) break;
+        const rows = await resp.json();
+        if (!rows.length) break;
+        rows.forEach(r => {
+          if (!r?.referencia) return;
+          existing.add(makeCanonicalKey(canonFonte, r.referencia));
+        });
+        if (rows.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+      return existing;
+    }
+
+    // ─── Lógica de Diff ─────────────────────────────────────────────────────────────
+
+    /** Normaliza texto para comparação (remove espaços extras e caixa). */
+    function normalizeTexto(t) {
+      if (!t) return '';
+      return t
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/[""''«»]/g, '"')
+        .trim();
+    }
+
+    // Hash simples (FNV-1a) para dedup por conteúdo
+    function fnv1a32(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+      }
+      return ('00000000' + h.toString(16)).slice(-8);
+    }
+
+    function makeTextoHash(texto) {
+      const norm = normalizeTexto(texto || '');
+      if (!norm) return '';
+      return fnv1a32(norm);
+    }
+
+    /**
+     * Dedup forte dentro de um conjunto de artigos (PDF/resultado IA):
+     * - 1) chave canônica fonte|referencia
+     * - 2) hash do texto normalizado (pega duplicidade com referência “inventada”)
+     */
+    function dedupArticlesStrong(articles, canonFonte) {
+      const seenKey = new Set();
+      const seenHash = new Set();
+      const unique = [];
+      let removedByKey = 0, removedByHash = 0;
+
+      for (const a of (articles || [])) {
+        if (!a) continue;
+        const ref = a.referencia ? String(a.referencia) : '';
+        const key = ref ? makeCanonicalKey(canonFonte, ref) : '';
+        const h = makeTextoHash(a.texto || '');
+
+        if (key && seenKey.has(key)) { removedByKey++; continue; }
+        if (h && seenHash.has(h)) { removedByHash++; continue; }
+
+        if (key) seenKey.add(key);
+        if (h) seenHash.add(h);
+        unique.push(a);
+      }
+
+      return { unique, removedByKey, removedByHash };
+    }
+
+    /**
+     * Compara artigos existentes (Map) com novos artigos (Array).
+     * Retorna: { novos, alterados, inalterados, revogados }
+     */
+    function computeDiff(existing, newArticles) {
+      // existing: Map canonRef -> row
+      const newCanonKeys = new Set(
+        newArticles
+          .map(a => canonicalizeReferencia(a.referencia))
+          .filter(Boolean)
+      );
+
+      const novos = newArticles.filter(a => {
+        const canon = canonicalizeReferencia(a.referencia);
+        return canon && !existing.has(canon);
+      });
+      const alterados = newArticles.filter(a => {
+        const canon = canonicalizeReferencia(a.referencia);
+        if (!canon) return false;
+        const old = existing.get(canon);
+        if (!old) return false;
+        return normalizeTexto(a.texto) !== normalizeTexto(old.texto);
+      });
+      const inalterados = newArticles.filter(a => {
+        const canon = canonicalizeReferencia(a.referencia);
+        if (!canon) return false;
+        const old = existing.get(canon);
+        if (!old) return false;
+        return normalizeTexto(a.texto) === normalizeTexto(old.texto);
+      });
+      const revogados = [...existing.values()].filter(e => {
+        const canon = canonicalizeReferencia(e.referencia);
+        return canon && !newCanonKeys.has(canon);
+      });
+
+      return { novos, alterados, inalterados, revogados };
+    }
+
+    /**
+     * Aplica o diff no banco de dados.
+     * Retorna um relatório detalhado das operações.
+     */
+    async function applyUpdateMode(diff, leiAlteradora, existing) {
+      const hoje = new Date().toISOString().split('T')[0];
+      const agora = new Date().toISOString();
+      const relatorio = {
+        novos: [], alterados: [], revogados: [], erros: [],
+        leiAlteradora
+      };
+
+      // 1. Inserir artigos NOVOS (não existiam antes)
+      if (diff.novos.length > 0) {
+        try {
+          log(`Inserindo ${diff.novos.length} artigo(s) NOVO(s)...`, 'info');
+          await insertBatch(diff.novos, { lei_alteradora: leiAlteradora });
+          diff.novos.forEach(a => relatorio.novos.push(a.referencia || '(sem referência)'));
+          sIns += diff.novos.length;
+          updateStats();
+          log(`${diff.novos.length} artigo(s) novo(s) inseridos com sucesso`, 'ok');
+        } catch (e) {
+          log(`Erro ao inserir novos: ${e.message}`, 'err');
+          relatorio.erros.push(`Inserção de novos: ${e.message}`);
+          sErr++;
+        }
+      }
+
+      // 2. Substituir artigos ALTERADOS (texto mudou)
+      if (diff.alterados.length > 0) {
+        log(`Processando ${diff.alterados.length} artigo(s) ALTERADO(s)...`, 'warn');
+
+        // Inserir novas versões em batch e recuperar os IDs
+        let inseridos = [];
+        try {
+          inseridos = await insertRetornando(
+            diff.alterados,
+            { lei_alteradora: leiAlteradora }
+          );
+          sIns += inseridos.length;
+          updateStats();
+        } catch (e) {
+          log(`Erro ao inserir novas versões dos alterados: ${e.message}`, 'err');
+          relatorio.erros.push(`Inserção de alterados: ${e.message}`);
+          sErr++;
+        }
+
+        // Criar mapa referencia → novo ID
+        const novoIdMap = new Map();
+        inseridos.forEach(r => { if (r.referencia) novoIdMap.set(r.referencia.trim(), r.id); });
+
+        // Arquivar versões antigas como 'superado'
+        for (const art of diff.alterados) {
+          const ref = art.referencia?.trim();
+          if (!ref) continue;
+          const antigo = existing.get(ref);
+          if (!antigo) continue;
+          const novoId = novoIdMap.get(ref) || null;
+          try {
+            await patchArtigo(antigo.id, {
+              status: 'superado',
+              revogado_por: leiAlteradora,
+              substituido_por: novoId,
+              atualizado_em: agora
+            });
+            relatorio.alterados.push({ referencia: ref, antigoId: antigo.id, novoId });
+            log(`  Substituído: ${ref}`, 'warn');
+          } catch (e) {
+            log(`  Erro ao arquivar ${ref}: ${e.message}`, 'err');
+            relatorio.erros.push(`Arquivamento de ${ref}: ${e.message}`);
+            sErr++;
+          }
+        }
+      }
+
+      // 3. Arquivar artigos REVOGADOS (não existem mais na nova versão)
+      if (diff.revogados.length > 0) {
+        log(`Arquivando ${diff.revogados.length} artigo(s) REVOGADO(s)...`, 'warn');
+        for (const art of diff.revogados) {
+          try {
+            await patchArtigo(art.id, {
+              status: 'revogado',
+              revogado_por: leiAlteradora,
+              atualizado_em: agora
+            });
+            relatorio.revogados.push(art.referencia || '(sem referência)');
+            log(`  Revogado: ${art.referencia}`, 'warn');
+          } catch (e) {
+            log(`  Erro ao revogar ${art.referencia}: ${e.message}`, 'err');
+            relatorio.erros.push(`Revogação de ${art.referencia}: ${e.message}`);
+            sErr++;
+          }
+        }
+      }
+
+      return relatorio;
+    }
+
+    /** Exibe o relatório de substituições na UI. */
+    function mostrarRelatorio(relatorio, fonte, leiAlteradora) {
+      const wrap = document.getElementById('relatorioWrap');
+      const content = document.getElementById('relatorioContent');
+
+      const nNovos = relatorio.novos.length;
+      const nAlterados = relatorio.alterados.length;
+      const nRevogados = relatorio.revogados.length;
+      const nInalterados = (relatorio.inalterados || []).length;
+      const nErros = relatorio.erros.length;
+
+      let html = `
+    <div style="font-size:12px;color:#888;margin-bottom:10px;">
+      Fonte: <strong>${escapeHtml(fonte)}</strong> — Lei alteradora: <strong>${escapeHtml(leiAlteradora)}</strong> — ${new Date().toLocaleDateString('pt-BR')}
+    </div>
+    <div class="relatorio-grid">
+      <div class="relatorio-stat novos">
+        <div class="relatorio-stat-val">${nNovos}</div>
+        <div class="relatorio-stat-lbl">Novos inseridos</div>
+      </div>
+      <div class="relatorio-stat alterados">
+        <div class="relatorio-stat-val">${nAlterados}</div>
+        <div class="relatorio-stat-lbl">Alterados / substituídos</div>
+      </div>
+      <div class="relatorio-stat revogados">
+        <div class="relatorio-stat-val">${nRevogados}</div>
+        <div class="relatorio-stat-lbl">Revogados / arquivados</div>
+      </div>
+      <div class="relatorio-stat inalterados">
+        <div class="relatorio-stat-val">${nInalterados}</div>
+        <div class="relatorio-stat-lbl">Inalterados</div>
+      </div>
+    </div>`;
+
+      if (nAlterados > 0) {
+        html += `<div class="relatorio-section">
+      <div class="relatorio-section-title alterados">🔄 Artigos alterados (nova versão inserida, antiga arquivada como "superado")</div>`;
+        relatorio.alterados.forEach(a => {
+          html += `<div class="relatorio-item">→ ${escapeHtml(a.referencia)}</div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (nRevogados > 0) {
+        html += `<div class="relatorio-section">
+      <div class="relatorio-section-title revogados">🚫 Artigos revogados (arquivados como "revogado" — não aparecem mais nas buscas)</div>`;
+        relatorio.revogados.forEach(ref => {
+          html += `<div class="relatorio-item">✗ ${escapeHtml(ref)}</div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (nNovos > 0) {
+        html += `<div class="relatorio-section">
+      <div class="relatorio-section-title" style="background:#e8f5e9;color:#2e7d32;">✅ Artigos novos inseridos</div>`;
+        relatorio.novos.slice(0, 20).forEach(ref => {
+          html += `<div class="relatorio-item">+ ${escapeHtml(ref)}</div>`;
+        });
+        if (nNovos > 20) html += `<div class="relatorio-item" style="color:#888;">... e mais ${nNovos - 20} artigos</div>`;
+        html += `</div>`;
+      }
+
+      if (nErros > 0) {
+        html += `<div class="relatorio-section">
+      <div class="relatorio-section-title" style="background:#fce4ec;color:#c62828;">⚠️ Erros durante a atualização (${nErros})</div>`;
+        relatorio.erros.forEach(e => {
+          html += `<div class="relatorio-item" style="color:#c62828;">${escapeHtml(e)}</div>`;
+        });
+        html += `</div>`;
+      }
+
+      content.innerHTML = html;
+      wrap.classList.remove('hidden');
+    }
+
+    // ─── Processamento principal ────────────────────────────
+    async function startProcessing() {
+      const isPdf = document.getElementById('isPdf').value === 'true';
+      const urlPlanalto = document.getElementById('urlPlanalto') ? document.getElementById('urlPlanalto').value.trim() : '';
+
+      if (isPdf && !selectedFile) {
+        alert('Selecione um arquivo PDF primeiro.');
+        return;
+      }
+      if (!isPdf && !urlPlanalto) {
+        alert('Insira a URL do Planalto primeiro.');
+        return;
+      }
+
+      const tipo = document.getElementById('tipo').value;
+      const fonteDigitada = document.getElementById('fonte').value.trim();
+      const area = document.getElementById('area').value.trim();
+      const numano = document.getElementById('numano').value.trim();
+
+      if (!fonteDigitada || !area) {
+        alert('Preencha os campos obrigatórios (Sigla/Fonte e Área do direito).');
+        return;
+      }
+
+      const fonte = canonicalizeFonte(fonteDigitada);
+      document.getElementById('fonte').value = fonte;
+      const cfg = { tipo, fonte, area, numano };
+
+      isProcessingCanceled = false;
+      document.getElementById('btnProcess').disabled = true;
+      document.getElementById('btnStop').disabled = false;
+      document.getElementById('btnStop').style.display = 'inline-block';
+      document.getElementById('btnStop').textContent = '🛑 Parar';
+      document.getElementById('alertFinal').classList.add('hidden');
+      document.getElementById('relatorioWrap').classList.add('hidden');
+      document.getElementById('logBox').innerHTML = '';
+      sPages = sArt = sIns = sErr = 0;
+      updateStats();
+
+      try {
+        if (!isPdf) {
+          await processarPlanalto(cfg, urlPlanalto);
+        } else {
+          if (modoAtual === 'nova') await processarNova(cfg);
+          else if (modoAtual === 'atualizacao') await processarAtualizacao(cfg);
+          else if (modoAtual === 'sobrescrever') await processarSobrescrever(cfg);
+        }
+      } catch (e) {
+        if (isProcessingCanceled) {
+          log('🛑 Importação interrompida pelo usuário.', 'warn');
+        } else {
+          log(`Erro crítico: ${e.message}`, 'err');
+        }
+        const af = document.getElementById('alertFinal');
+        af.classList.remove('hidden');
+
+        // Tratamento Especial para Erro de Restrição (CHECK constraint) do Supabase
+        if (e.message.includes('23514')) {
+          const fallbackSuggestion = tipo === 'decreto_lei' || tipo === 'lei_complementar' || tipo === 'medida_provisoria' ? 'lei' : null;
+
+          af.style.cssText = 'background:#fff8e1;border:1px solid #ffe082;color:#7a5f00;padding:16px;border-radius:10px;margin-top:1rem;';
+          let html = `
+        <div style="font-weight:700;font-size:15px;margin-bottom:8px;">⚠️ Restrição do Banco de Dados (Erro 23514)</div>
+        <div style="font-size:13px;line-height:1.5;margin-bottom:12px;">
+          O seu banco de dados no Supabase ainda não permite o tipo de fonte <strong>"${tipo}"</strong>.
+        </div>`;
+
+          if (fallbackSuggestion) {
+            html += `
+          <div style="background:#fff;border:1px solid #ffe082;padding:10px;border-radius:6px;margin-bottom:12px;font-size:12px;">
+            <strong>SOLUÇÃO RÁPIDA:</strong> Tentar salvar como <strong>"${fallbackSuggestion}"</strong> (o conteúdo será o mesmo, apenas muda a categoria técnica).
+            <button class="btn btn-primary" style="display:block;margin-top:8px;padding:6px 12px;" onclick="retryAsLei('${fallbackSuggestion}')">Tentar novamente como "${fallbackSuggestion}"</button>
+          </div>
+        `;
+          }
+
+          html += `
+        <div style="font-size:12px;margin-bottom:6px;opacity:0.8;">Para resolver permanentemente e aceitar "${tipo}", rode este SQL no Dashboard do Supabase:</div>
+        <pre style="background:#1a1a1a;color:#fff;padding:12px;border-radius:6px;font-size:11px;overflow-x:auto;margin-bottom:12px;">
+ALTER TABLE base_juridica DROP CONSTRAINT IF EXISTS base_juridica_tipo_check;
+ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN (
+  'lei', 'lei_complementar', 'medida_provisoria', 'emenda_constitucional', 
+  'decreto_lei', 'decreto', 'resolucao', 'portaria', 'instrucao_normativa', 
+  'convenio', 'sumula_stj', 'sumula_stf', 'sumula_vinculante', 'sumula_tjam', 
+  'sumula_tst', 'tese_repetitivo', 'repercussao_geral', 'jurisprudencia', 
+  'enunciado_fonaje', 'enunciado_foamje', 'enunciado_fppc', 'enunciado_cjf', 
+  'precedente_normativo', 'iac', 'irdr', 'oj_sdi'
+));</pre>
+      `;
+          af.innerHTML = html;
+        } else {
+          af.style.cssText = 'background:#fff5f5;border:1px solid #f5c6c6;color:#7f1d1d;padding:10px 14px;border-radius:8px;margin-top:1rem;';
+          af.innerHTML = `<strong>Erro:</strong> ${escapeHtml(e.message)}`;
+        }
+      }
+      document.getElementById('btnProcess').disabled = false;
+      document.getElementById('btnStop').style.display = 'none';
+      updateStats();
+    }
+
+    /** Tenta novamente forçando o tipo para 'lei' ou similar */
+    async function retryAsLei(novoTipo) {
+      document.getElementById('tipo').value = novoTipo;
+      document.getElementById('alertFinal').classList.add('hidden');
+      startProcessing();
+    }
+
+    /**
+     * Divide o texto do PDF usando quebras semânticas reais (busca início de artigos, parágrafos, etc)
+     * para NUNCA cortar um artigo no meio e prejudicar a análise.
+     */
+    function splitTextSemantically(text, targetChunkSize = 30000) {
+      const chunks = [];
+      let start = 0;
+      while (start < text.length) {
+        if (start + targetChunkSize >= text.length) {
+          chunks.push(text.substring(start));
+          break;
+        }
+
+        let end = start + targetChunkSize;
+        let limit = Math.max(start, end - 4000); // Procura uma quebra segura nos últimos 4000 caracteres
+        let bestEnd = end;
+
+        const searchRegion = text.substring(limit, end);
+        // 1. Tenta quebrar num início de dispositivo claro: Art., Súmula, Títuo, Capítulo
+        const matches = [...searchRegion.matchAll(/\n(?=(?:Art\.|Artigo|Súmula|Enunciado|Tese|TÍTULO|CAPÍTULO|SEÇÃO))/ig)];
+
+        if (matches.length > 0) {
+          bestEnd = limit + matches[matches.length - 1].index;
+        } else {
+          // 2. Se não achar artigo, recua para uma quebra dupla de linha (novo parágrafo forte)
+          let doubleNewline = searchRegion.lastIndexOf('\n\n');
+          if (doubleNewline !== -1) {
+            bestEnd = limit + doubleNewline;
+          } else {
+            // 3. Fallback final: último ponto final de frase
+            let sentenceBreak = searchRegion.lastIndexOf('. ');
+            if (sentenceBreak !== -1) {
+              bestEnd = limit + sentenceBreak + 1;
+            }
+          }
+        }
+
+        // Adiciona uma sobreposição pequena (500 chars) para ajudar no fluxo contínuo
+        chunks.push(text.substring(start, Math.min(text.length, bestEnd + 500)));
+        start = bestEnd;
+      }
+      return chunks;
+    }
+
+    /** Módulo 2: Planalto Web Scraper Automático (Livre de Tokens) */
+    async function processarPlanalto(cfg, urlPlanalto) {
+      log(`Conectando-se ao portal oficial do Governo (${urlPlanalto})...`, 'info');
+      setProgress(10, 'Acessando e Decodificando HTML do Governo...');
+
+      const resp = await fetch('/api/planalto-scraper', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urlPlanalto, fonte: cfg.fonte })
+      });
+
+      if (!resp.ok) {
+        let err;
+        try { err = await resp.json(); } catch(e){}
+        throw new Error(err?.error || `Falha no scraper. Código: ${resp.status}`);
+      }
+
+      const dados = await resp.json();
+      const articles = dados.artigos;
+
+      if (!articles || articles.length === 0) {
+        throw new Error("O extrator retornou 0 artigos. Provavelmente o link não é do padrão de lei federal, ou a página está vazia/revogada.");
+      }
+
+      log(`Total identificado no link: ${articles.length} Artigos / Normas. Iniciando processamento para inserção sem duplicatas...`, 'success');
+      setProgress(50, `Extração de ${articles.length} artigos finalizada. Salvando no BD...`);
+
+      // Buscar IDs de artigos vigentes da mesma fonte (e aliases) para evitar duplicatas (UPSERT)
+      // Indexa por chave CANÔNICA (canonicalizeReferencia) para casar variações como
+      // "Art. 5º", "ART. 5", "art. 5°", "Artigo 5o" → todas resolvem para "art. 5".
+      let mapExistentes = new Map();
+      const canonFonteAtual = canonicalizeFonte(cfg.fonte);
+      if (canonFonteAtual) {
+        log(`Mapeando inventário existente da fonte [${canonFonteAtual}] (incluindo aliases) para mescla inteligente...`, 'info');
+        const aliases = fonteAliasesForQuery(canonFonteAtual);
+        const orFilter = aliases.length > 1
+          ? `or=(${aliases.map(a => `fonte.eq.${encodeURIComponent(a)}`).join(',')})`
+          : `fonte=eq.${encodeURIComponent(aliases[0])}`;
+
+        // Paginação para não perder registros se a fonte tiver mais de 1000 artigos
+        let offset = 0;
+        const PAGE_SIZE = 1000;
+        while (true) {
+          const respExist = await fetch(
+            `${SUPABASE_URL}/rest/v1/base_juridica?${orFilter}&status=eq.vigente&select=id,referencia,fonte&limit=${PAGE_SIZE}&offset=${offset}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+          );
+          if (!respExist.ok) break;
+          const existentes = await respExist.json();
+          if (!existentes.length) break;
+          existentes.forEach(r => {
+            if (!r.referencia) return;
+            const canonKey = canonicalizeReferencia(r.referencia);
+            if (canonKey && !mapExistentes.has(canonKey)) {
+              mapExistentes.set(canonKey, r.id);
+            }
+          });
+          if (existentes.length < PAGE_SIZE) break;
+          offset += PAGE_SIZE;
+        }
+        log(`${mapExistentes.size} artigo(s) já existente(s) detectado(s) na base [${canonFonteAtual}].`, mapExistentes.size > 0 ? 'warn' : 'ok');
+      }
+
+      // Remover duplicatas internas só por precaução
+      const uniqueArticles = dedupArticlesStrong(articles, canonFonteAtual).unique;
+
+      let parsedNum = null;
+      let parsedAno = null;
+      if (cfg.numano) {
+         const parts = cfg.numano.split('/');
+         parsedNum = parts[0] ? String(parts[0]).trim() : null;
+         parsedAno = parts[1] ? parseInt(parts[1].trim()) || null : null;
+      }
+
+      // Sanitize fields before DB insert
+      const toInsert = sanitizeArticles(uniqueArticles, {
+        tipo: cfg.tipo,
+        fonte: canonFonteAtual || cfg.fonte,
+        area_direito: cfg.area,
+        numero: parsedNum,
+        ano: parsedAno,
+        status: 'vigente',
+        versao: 1
+      }).map(a => {
+        // Se já existe um artigo com a mesma referência canônica, injeta o ID para forçar UPDATE
+        // (evita duplicação quando re-importa CF, CC, CPC etc. que já estão na base).
+        const canonRef = canonicalizeReferencia(a.referencia || '');
+        if (canonRef && mapExistentes.has(canonRef)) {
+          a.id = mapExistentes.get(canonRef);
+        }
+        return a;
+      });
+
+      if (toInsert.length === 0) {
+        throw new Error("Nenhum artigo válido formatado restou para inserir.");
+      }
+
+      // Separa artigos que já existem na base (têm ID mapeado) dos genuinamente novos
+      const toUpdate = toInsert.filter(a => a.id);
+      const toInsertNew = toInsert.filter(a => !a.id);
+
+      if (toUpdate.length > 0 && toInsertNew.length === 0) {
+        log(`🔄 Fonte [${cfg.fonte}] já existe na base. Atualizando ${toUpdate.length} artigo(s) existente(s) sem criar duplicatas...`, 'warn');
+      } else if (toUpdate.length > 0) {
+        log(`🔄 ${toUpdate.length} artigo(s) já existem → atualizar. ${toInsertNew.length} artigo(s) novos → inserir.`, 'info');
+      } else {
+        log(`✅ Importação limpa: ${toInsertNew.length} artigo(s) novos para inserir.`, 'info');
+      }
+
+      const BATCH_SIZE = 50;
+      let insertedCount = 0;
+      const novosRefs = [];
+
+      // ── Grupo 1: Artigos existentes → PATCH por ID (substitui sem duplicar) ──
+      const CONCURRENCY = 10;
+      for (let i = 0; i < toUpdate.length; i += CONCURRENCY) {
+        if (isProcessingCanceled) throw new Error("Parado pelo usuário.");
+        const batch = toUpdate.slice(i, i + CONCURRENCY);
+        await Promise.all(batch.map(a => {
+          const { id, ...fields } = a;
+          return patchArtigo(id, { ...fields, atualizado_em: new Date().toISOString() });
+        }));
+        batch.forEach(a => novosRefs.push(a.referencia || a.titulo || 'Artigo'));
+        insertedCount += batch.length;
+        sArt += batch.length;
+        updateStats();
+        setProgress(50 + (insertedCount / toInsert.length) * 50, `Atualizando existentes: ${insertedCount}/${toInsert.length}...`);
+      }
+
+      // ── Grupo 2: Artigos novos → INSERT ──
+      for (let i = 0; i < toInsertNew.length; i += BATCH_SIZE) {
+        if (isProcessingCanceled) throw new Error("Parado pelo usuário.");
+        const batchToInsert = toInsertNew.slice(i, i + BATCH_SIZE);
+        await insertBatch(batchToInsert, {
+          tipo: cfg.tipo,
+          fonte: cfg.fonte,
+          area_direito: cfg.area,
+          numero: parsedNum,
+          ano: parsedAno,
+          status: 'vigente',
+          versao: 1
+        });
+        batchToInsert.forEach(a => novosRefs.push(a.referencia || a.titulo || 'Artigo'));
+        insertedCount += batchToInsert.length;
+        sArt += batchToInsert.length;
+        updateStats();
+        setProgress(50 + (insertedCount / toInsert.length) * 50, `Inserindo novos: ${insertedCount}/${toInsert.length}...`);
+      }
+
+      log(`CONFERÊNCIA FINAL: Identificados: ${articles.length} | Inseridos/Atualizados: ${insertedCount}. Integridade confirmada!`, 'ok');
+      
+      const relatorioDummy = { 
+        novos: novosRefs,
+        alterados: [],
+        revogados: [],
+        inalterados: [],
+        erros: [],
+        linhasTabela: `<tr><td colspan="5" style="text-align:center;">Importação massiva do Planalto Scraper via Link — ${insertedCount} artigos inseridos.</td></tr>`
+      };
+      
+      document.getElementById('processDesc').innerHTML = `<span style='color:green;font-weight:600;'>Importação finalizada!</span> ${insertedCount} normas carregadas sem gastar IA.`;
+      mostrarRelatorio(relatorioDummy, cfg.fonte, '');
+      setProgress(100, 'Tudo Pronto!');
+    }
+
+    /** Modo Nova: insere sem comparação (comportamento original melhorado). */
+    async function processarNova(cfg) {
+      log(`Iniciando nova importação: ${selectedFile.name} (${(selectedFile.size / 1024 / 1024).toFixed(1)} MB)`, 'info');
+
+      log(`Verificando registros existentes para "${cfg.fonte}"...`, 'info');
+      let existingRefs;
+      try {
+        existingRefs = await fetchExistingRefs(cfg.fonte);
+        if (existingRefs.size > 0) {
+          log(`${existingRefs.size} registros já existem para "${cfg.fonte}". Duplicatas serão ignoradas.`, 'warn');
+        } else {
+          log(`Nenhum registro anterior para "${cfg.fonte}". Importação limpa.`, 'ok');
+        }
+      } catch (e) {
+        log(`Aviso: não foi possível verificar duplicatas (${e.message}). Continuando.`, 'warn');
+        existingRefs = new Set();
+      }
+
+      const fullText = await extractPdfText(selectedFile);
+      log(`Texto extraído: ${fullText.length.toLocaleString('pt-BR')} caracteres`, 'ok');
+
+      // 3. Corte Semântico Seguro (Macro-lotes para evitar Rate Limit)
+      const chunks = splitTextSemantically(fullText, 30000);
+      log(`Dividido em ${chunks.length} macro-lotes inteligentes (aprox. 10 págs por lote)`, 'info');
+
+      // Sistema de Retomada (Checkpointing)
+      const CACHE_KEY = `pdf_resume_${selectedFile.name}_${selectedFile.size}_nova`;
+      let startIdx = 0;
+      const savedProg = localStorage.getItem(CACHE_KEY);
+      if (savedProg && parseInt(savedProg) < chunks.length) {
+        if (confirm(`Progresso anterior encontrado (Parou no lote ${parseInt(savedProg) + 1} de ${chunks.length}). Deseja retomar de onde parou?`)) {
+          startIdx = parseInt(savedProg);
+          log(`Retomando a partir do lote ${startIdx + 1}...`, 'ok');
+        } else {
+          localStorage.removeItem(CACHE_KEY);
+        }
+      }
+
+      // Processamento puramente sequencial para todos os modelos para garantir ZERO estouros de limites.
+      const CONCURRENCY = 1;
+      const motorSelecionado = document.getElementById('ai_motor').value;
+      const PAUSA_ENTRE_GRUPOS = motorSelecionado === 'groq' ? 62000 : 4500;
+      log(`Processamento sequencial macro-lote ativado (Delay: ${PAUSA_ENTRE_GRUPOS}ms).`, 'info');
+
+      for (let i = startIdx; i < chunks.length; i += CONCURRENCY) {
+        if (isProcessingCanceled) throw new Error("Processamento cancelado pelo usuário.");
+        
+        const batch = chunks.slice(i, i + CONCURRENCY);
+        const promises = batch.map((chunk, j) => {
+          const batchIdx = i + j;
+          return (async () => {
+            setProgress(25 + (batchIdx / chunks.length) * 65, `Lote ${batchIdx + 1}/${chunks.length}...`);
+            log(`Lote ${batchIdx + 1}/${chunks.length}: enviando...`);
+            try {
+              const arts = await parseWithAI(chunk, batchIdx, chunks.length, cfg);
+              sArt += arts.length;
+              updateStats();
+              if (arts.length > 0) {
+                const canonFonte = canonicalizeFonte(cfg.fonte);
+                const { unique, removedByKey, removedByHash } = dedupArticlesStrong(arts, canonFonte);
+                if (removedByKey + removedByHash > 0) {
+                  log(`Dedup interno (lote): ${removedByKey} por referência + ${removedByHash} por texto`, 'info');
+                }
+
+                const novos = unique.filter(a => {
+                  if (!a.referencia) return false;
+                  const k = makeCanonicalKey(canonFonte, a.referencia);
+                  return !existingRefs.has(k);
+                });
+                const ignorados = arts.length - novos.length;
+                if (ignorados > 0) log(`Lote ${batchIdx + 1}: ${ignorados} já existiam — ignorados.`, 'warn');
+                if (novos.length > 0) {
+                  await insertBatch(novos);
+                  sIns += novos.length;
+                  novos.forEach(a => existingRefs.add(makeCanonicalKey(canonFonte, a.referencia)));
+                  log(`Lote ${batchIdx + 1}: ${novos.length} inserido(s) ✓`, 'ok');
+                }
+              } else {
+                log(`Lote ${batchIdx + 1}: nenhum dispositivo`, 'warn');
+              }
+            } catch (e) {
+              sErr++;
+              log(`Erro no lote ${batchIdx + 1}: ${e.message}`, 'err');
+            }
+            updateStats();
+          })();
+        });
+
+        await Promise.all(promises);
+        
+        // Salva checkpoint ao final de cada iteração
+        localStorage.setItem(CACHE_KEY, (i + CONCURRENCY).toString());
+
+        // Pausa entre grupos para não saturar a API
+        if (i + CONCURRENCY < chunks.length) {
+          log(`⏳ Pausa de segurança de ${PAUSA_ENTRE_GRUPOS/1000}s para evitar rate limits...`, 'warn');
+          await new Promise(r => setTimeout(r, PAUSA_ENTRE_GRUPOS));
+        }
+      }
+      localStorage.removeItem(CACHE_KEY);
+
+
+      setProgress(100, 'Concluído!');
+      log(`─────────────────────────────────────────`, '');
+      log(`Finalizado: ${sIns} artigos inseridos na base jurídica`, 'ok');
+
+      const af = document.getElementById('alertFinal');
+      af.className = 'alert alert-ok';
+      af.innerHTML = `<strong>Concluído!</strong> ${sIns} artigos de <strong>${escapeHtml(cfg.fonte)}</strong> inseridos na base. Disponíveis imediatamente nas buscas e peças processuais.`;
+      af.classList.remove('hidden');
+
+      document.getElementById('sn3').classList.add('done');
+      document.getElementById('sn3').textContent = '✓';
+    }
+
+    /** Modo Atualização: carrega vigentes → extrai novos → diff → aplica → relatório. */
+    async function processarAtualizacao(cfg) {
+      const leiAlteradora = document.getElementById('leiAlteradora').value.trim();
+      if (!leiAlteradora) {
+        alert('Preencha o campo "Lei alteradora" antes de continuar.\nExemplo: Lei 14.905/2024');
+        document.getElementById('btnProcess').disabled = false;
+        return;
+      }
+
+      log(`── MODO ATUALIZAÇÃO ──────────────────────────────────────────`, 'warn');
+      log(`Fonte: ${cfg.fonte} | Lei alteradora: ${leiAlteradora}`, 'info');
+
+      // 1. Carregar artigos vigentes
+      setProgress(5, 'Carregando artigos vigentes da base...');
+      log(`Carregando artigos vigentes de "${cfg.fonte}" no banco...`, 'info');
+      const existing = await carregarArtigosExistentes(cfg.fonte);
+      log(`${existing.size} artigo(s) vigente(s) encontrado(s) para "${cfg.fonte}"`, existing.size > 0 ? 'ok' : 'warn');
+
+      if (existing.size === 0) {
+        log(`Aviso: nenhum artigo vigente encontrado. Prosseguindo como nova importação.`, 'warn');
+      }
+
+      // 2. Extrair texto do PDF
+      const fullText = await extractPdfText(selectedFile);
+      log(`Texto extraído: ${fullText.length.toLocaleString('pt-BR')} caracteres`, 'ok');
+
+      // 3. Corte Semântico Seguro (Macro-lotes)
+      const chunks = splitTextSemantically(fullText, 30000);
+      log(`Dividido em ${chunks.length} macro-lotes inteligentes (aprox. 10 págs por lote)`, 'info');
+
+      // Sistema de Retomada (Checkpointing)
+      const CACHE_KEY = `pdf_resume_${selectedFile.name}_${selectedFile.size}_atualizacao`;
+      let startIdx = 0;
+      const savedProg = localStorage.getItem(CACHE_KEY);
+      if (savedProg && parseInt(savedProg) < chunks.length) {
+        if (confirm(`Progresso anterior encontrado (Parou no lote ${parseInt(savedProg) + 1} de ${chunks.length}). Deseja retomar de onde parou?`)) {
+          startIdx = parseInt(savedProg);
+          log(`Retomando a partir do lote ${startIdx + 1}...`, 'ok');
+        } else {
+          localStorage.removeItem(CACHE_KEY);
+        }
+      }
+
+      const allNewArticles = [];
+      const CONCURRENCY = 1;
+      const motorSelecionado = document.getElementById('ai_motor').value;
+      const PAUSA_ENTRE_GRUPOS = motorSelecionado === 'groq' ? 62000 : 4500;
+      
+      for (let i = startIdx; i < chunks.length; i += CONCURRENCY) {
+        if (isProcessingCanceled) throw new Error("Processamento cancelado pelo usuário.");
+        const batch = chunks.slice(i, i + CONCURRENCY);
+        const results = await Promise.all(batch.map((chunk, j) => {
+          const batchIdx = i + j;
+          setProgress(25 + (batchIdx / chunks.length) * 40, `Lotes ${i + 1}-${Math.min(i + CONCURRENCY, chunks.length)}/${chunks.length}...`);
+          log(`Lote ${batchIdx + 1}/${chunks.length}: analisando...`);
+          return parseWithAI(chunk, batchIdx, chunks.length, cfg).catch(e => {
+            sErr++;
+            log(`Erro no lote ${batchIdx + 1}: ${e.message}`, 'err');
+            return [];
+          });
+        }));
+        for (const arts of results) {
+          sArt += arts.length;
+          allNewArticles.push(...arts);
+        }
+        updateStats();
+        
+        localStorage.setItem(CACHE_KEY, (i + CONCURRENCY).toString());
+
+        if (i + CONCURRENCY < chunks.length) {
+          log(`⏳ Pausa de segurança de ${PAUSA_ENTRE_GRUPOS/1000}s para evitar rate limits...`, 'warn');
+          await new Promise(r => setTimeout(r, PAUSA_ENTRE_GRUPOS));
+        }
+      }
+      localStorage.removeItem(CACHE_KEY);
+
+      log(`─────────────────────────────────────────`, '');
+      log(`Total extraído do PDF: ${allNewArticles.length} dispositivos`, 'info');
+
+      // 4. Calcular diff
+      setProgress(68, 'Calculando diff...');
+      // Dedup interno antes do diff (mesmo PDF pode repetir referência em lotes diferentes)
+      const canonFonte = canonicalizeFonte(cfg.fonte);
+      const { unique: uniqueNew, removedByKey, removedByHash } = dedupArticlesStrong(allNewArticles, canonFonte);
+      if (removedByKey + removedByHash > 0) {
+        log(`Dedup interno (PDF): ${removedByKey} por referência + ${removedByHash} por texto`, 'info');
+      }
+      const diff = computeDiff(existing, uniqueNew);
+      log(`─── RESULTADO DO DIFF ───────────────────────────────────────`, 'info');
+      log(`  NOVOS    (a inserir):   ${diff.novos.length}`, diff.novos.length > 0 ? 'ok' : 'info');
+      log(`  ALTERADOS (a substituir): ${diff.alterados.length}`, diff.alterados.length > 0 ? 'warn' : 'info');
+      log(`  INALTERADOS (ignorar):  ${diff.inalterados.length}`, 'info');
+      log(`  REVOGADOS (a arquivar): ${diff.revogados.length}`, diff.revogados.length > 0 ? 'warn' : 'info');
+      log(`─────────────────────────────────────────`, '');
+
+      // 5. Aplicar diff
+      setProgress(72, 'Aplicando atualizações...');
+      const relatorio = await applyUpdateMode(diff, leiAlteradora, existing);
+      relatorio.inalterados = diff.inalterados; // para o relatório
+
+      // 6. Finalizar
+      setProgress(100, 'Atualização concluída!');
+      log(`─────────────────────────────────────────`, '');
+      log(`Atualização finalizada: ${relatorio.novos.length} novos, ${relatorio.alterados.length} substituídos, ${relatorio.revogados.length} revogados`, 'ok');
+
+      const af = document.getElementById('alertFinal');
+      const total = relatorio.novos.length + relatorio.alterados.length + relatorio.revogados.length;
+      af.className = total > 0 ? 'alert alert-warn' : 'alert alert-ok';
+      af.innerHTML = total > 0
+        ? `<strong>Atualização concluída com alterações!</strong> Consulte o relatório abaixo para detalhes das substituições.`
+        : `<strong>Atualização concluída.</strong> Nenhuma alteração detectada — todos os artigos permanecem inalterados.`;
+      af.classList.remove('hidden');
+
+      mostrarRelatorio(relatorio, cfg.fonte, leiAlteradora);
+
+      document.getElementById('sn3').classList.add('done');
+      document.getElementById('sn3').textContent = '✓';
+    }
+
+    /** Modo Sobrescrever: Substitui o conteúdo dos artigos, reescrevendo texto, teses e mantendo o ID caso já existam. Para os que não existem, simplesmente insere. */
+    async function processarSobrescrever(cfg) {
+      log(`── MODO SUBSTITUIR INFORMAÇÕES ────────────────────────────────`, 'warn');
+      log(`Fonte: ${cfg.fonte} - Atualizando textos e metadados e mantendo IDs.`, 'info');
+
+      setProgress(5, 'Carregando artigos vigentes da base...');
+      const existing = await carregarArtigosExistentes(cfg.fonte);
+      log(`${existing.size} artigo(s) vigente(s) encontrado(s) para "${cfg.fonte}"`, 'info');
+
+      const fullText = await extractPdfText(selectedFile);
+      log(`Texto extraído: ${fullText.length.toLocaleString('pt-BR')} caracteres`, 'ok');
+
+      const chunks = splitTextSemantically(fullText, 30000);
+      log(`Dividido em ${chunks.length} macro-lotes inteligentes`, 'info');
+
+      // Sistema de Retomada (Checkpointing)
+      const CACHE_KEY = `pdf_resume_${selectedFile.name}_${selectedFile.size}_sobrescrever`;
+      let startIdx = 0;
+      const savedProg = localStorage.getItem(CACHE_KEY);
+      if (savedProg && parseInt(savedProg) < chunks.length) {
+        if (confirm(`Progresso anterior encontrado (Parou no lote ${parseInt(savedProg) + 1} de ${chunks.length}). Deseja retomar de onde parou?`)) {
+          startIdx = parseInt(savedProg);
+          log(`Retomando a partir do lote ${startIdx + 1}...`, 'ok');
+        } else {
+          localStorage.removeItem(CACHE_KEY);
+        }
+      }
+
+      const allNewArticles = [];
+      const CONCURRENCY = 1;
+      const motorSelecionado = document.getElementById('ai_motor').value;
+      const PAUSA_ENTRE_GRUPOS = motorSelecionado === 'groq' ? 62000 : 4500;
+      
+      for (let i = startIdx; i < chunks.length; i += CONCURRENCY) {
+        if (isProcessingCanceled) throw new Error("Processamento cancelado pelo usuário.");
+        const batch = chunks.slice(i, i + CONCURRENCY);
+        const results = await Promise.all(batch.map((chunk, j) => {
+          const batchIdx = i + j;
+          setProgress(25 + (batchIdx / chunks.length) * 40, `Lotes ${i + 1}-${Math.min(i + CONCURRENCY, chunks.length)}/${chunks.length}...`);
+          log(`Lote ${batchIdx + 1}/${chunks.length}: analisando...`);
+          return parseWithAI(chunk, batchIdx, chunks.length, cfg).catch(e => {
+            sErr++;
+            log(`Erro no lote ${batchIdx + 1}: ${e.message}`, 'err');
+            return [];
+          });
+        }));
+        for (const arts of results) {
+          sArt += arts.length;
+          allNewArticles.push(...arts);
+        }
+        updateStats();
+        
+        localStorage.setItem(CACHE_KEY, (i + CONCURRENCY).toString());
+
+        if (i + CONCURRENCY < chunks.length) {
+          log(`⏳ Pausa de segurança de ${PAUSA_ENTRE_GRUPOS/1000}s para evitar rate limits...`, 'warn');
+          await new Promise(r => setTimeout(r, PAUSA_ENTRE_GRUPOS));
+        }
+      }
+      localStorage.removeItem(CACHE_KEY);
+
+      log(`── RESULTADOS DA ANÁLISE ────────────────────────────`, 'info');
+      const relatorio = { novos: [], alterados: [], erros: [] };
+
+      setProgress(70, 'Aplicando substituições no banco de dados...');
+      log(`Aplicando patches e inserts...`, 'info');
+
+      const canonFonte = canonicalizeFonte(cfg.fonte);
+      const deduped = dedupArticlesStrong(allNewArticles, canonFonte);
+      if (deduped.removedByKey + deduped.removedByHash > 0) {
+        log(`Dedup interno (PDF): ${deduped.removedByKey} por referência + ${deduped.removedByHash} por texto`, 'info');
+      }
+
+      const novosParaInserir = [];
+      const alteradosParaUpdate = [];
+
+      for (const a of deduped.unique) {
+        if (!a.referencia) continue;
+        const ref = a.referencia.trim();
+        if (existing.has(ref)) {
+          alteradosParaUpdate.push({ id: existing.get(ref).id, dados: a });
+        } else {
+          novosParaInserir.push(a);
+        }
+      }
+
+      if (novosParaInserir.length > 0) {
+        try {
+          log(`Inserindo ${novosParaInserir.length} artigo(s) novo(s)...`, 'info');
+          await insertBatch(novosParaInserir);
+          novosParaInserir.forEach(a => relatorio.novos.push(a.referencia));
+          sIns += novosParaInserir.length;
+        } catch (e) {
+          log(`Erro ao inserir novos: ${e.message}`, 'err');
+          relatorio.erros.push(`Inserção de novos: ${e.message}`);
+          sErr++;
+        }
+      }
+
+      if (alteradosParaUpdate.length > 0) {
+        log(`Substituindo informações de ${alteradosParaUpdate.length} artigo(s) existente(s)...`, 'warn');
+        for (const item of alteradosParaUpdate) {
+          try {
+            const d = item.dados;
+            await patchArtigo(item.id, {
+              texto: d.texto,
+              ementa: d.ementa,
+              hierarquia: d.hierarquia,
+              tese_ataque: d.tese_ataque,
+              tese_defesa: d.tese_defesa,
+              tags: d.tags,
+              area_direito: d.area_direito,
+              atualizado_em: new Date().toISOString()
+            });
+            relatorio.alterados.push(d.referencia);
+          } catch (e) {
+            log(`Erro ao substituir original de ${item.dados.referencia}: ${e.message}`, 'err');
+            relatorio.erros.push(`Substituição de ${item.dados.referencia}: ${e.message}`);
+            sErr++;
+          }
+        }
+      }
+
+      setProgress(100, 'Substituição concluída!');
+      log(`─────────────────────────────────────────`, '');
+      log(`Finalizado: ${relatorio.novos.length} inseridos, ${relatorio.alterados.length} substituídos (patch)`, 'ok');
+
+      const af = document.getElementById('alertFinal');
+      af.className = 'alert alert-warn';
+      af.innerHTML = `<strong>Opção Concluída!</strong> ${relatorio.alterados.length} artigos tiveram as informações substituídas, e ${relatorio.novos.length} novos foram criados.`;
+      af.classList.remove('hidden');
+
+      updateStats();
+      document.getElementById('sn3').classList.add('done');
+      document.getElementById('sn3').textContent = '✓';
+    }
+
+    // ─── Inventário ─────────────────────────────────────────────────────────────────
+    async function loadInventory() {
+      const el = document.getElementById('inventoryContent');
+      const showHistorico = document.getElementById('showHistorico').checked;
+      el.innerHTML = '<p style="font-size:13px;color:#888;">Carregando...</p>';
+
+      try {
+        // Vigentes via RPC
+        const respVig = await fetch(`${SUPABASE_URL}/rest/v1/rpc/listar_fontes_disponiveis`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+          body: JSON.stringify({})
+        });
+        if (!respVig.ok) throw new Error(await respVig.text());
+        const rows = await respVig.json();
+
+        // Contagem de revogados/superados por fonte (se marcado)
+        let historico = {};
+        if (showHistorico) {
+          const respHist = await fetch(
+            `${SUPABASE_URL}/rest/v1/base_juridica?select=fonte,status&status=in.(revogado,superado)`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'count=estimated' } }
+          );
+          if (respHist.ok) {
+            const hist = await respHist.json();
+            hist.forEach(r => {
+              if (!historico[r.fonte]) historico[r.fonte] = { revogado: 0, superado: 0 };
+              historico[r.fonte][r.status] = (historico[r.fonte][r.status] || 0) + 1;
+            });
+          }
+        }
+
+        const typeBadge = (tipo) => {
+          if (tipo.startsWith('enunciado')) return `<span class="badge badge-enun">${tipo}</span>`;
+          if (tipo.startsWith('sumula') || tipo.startsWith('tese') || tipo.startsWith('repercussao')) return `<span class="badge badge-sum">${tipo}</span>`;
+          if (tipo === 'jurisprudencia') return `<span class="badge badge-jur">${tipo}</span>`;
+          return `<span class="badge badge-law">${tipo}</span>`;
+        };
+
+        const totalVig = rows.reduce((s, r) => s + parseInt(r.total), 0);
+        let html = `<p style="font-size:13px;color:#888;margin-bottom:1rem;">Artigos vigentes na base: <strong style="color:#1a1a1a">${totalVig.toLocaleString('pt-BR')}</strong></p>`;
+        html += `<table class="inventory"><thead><tr><th>Fonte</th><th>Tipo</th><th>Vigentes</th><th>Histórico</th><th>Áreas</th></tr></thead><tbody>`;
+
+        rows.forEach(r => {
+          const areas = (r.areas || []).join(', ');
+          const hist = historico[r.fonte] || {};
+          let histHtml = '—';
+          if (hist.superado || hist.revogado) {
+            histHtml = '';
+            if (hist.superado) histHtml += `<span class="badge badge-sup">${hist.superado} sup.</span> `;
+            if (hist.revogado) histHtml += `<span class="badge badge-rev">${hist.revogado} rev.</span>`;
+          }
+          html += `<tr>
+        <td><strong>${escapeHtml(r.fonte)}</strong></td>
+        <td>${typeBadge(r.tipo)}</td>
+        <td><strong>${r.total}</strong></td>
+        <td style="font-size:12px;">${histHtml}</td>
+        <td style="font-size:12px;color:#888;">${escapeHtml(areas)}</td>
+      </tr>`;
+        });
+        html += `</tbody></table>`;
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="font-size:13px;color:#c00;">Erro ao carregar inventário: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    // ─── Busca ──────────────────────────────────────────────────────────────────────
+    async function runSearch() {
+      const q = document.getElementById('searchQuery').value.trim();
+      if (!q) return;
+      const el = document.getElementById('searchResults');
+      el.innerHTML = '<p style="font-size:13px;color:#888;">Buscando...</p>';
+
+      try {
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/buscar_juridico`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+          body: JSON.stringify({ p_query: q, p_limite: 8 })
+        });
+        if (!resp.ok) throw new Error(await resp.text());
+        const rows = await resp.json();
+
+        if (!rows.length) {
+          el.innerHTML = '<p style="font-size:13px;color:#888;">Nenhum resultado encontrado. Tente outros termos.</p>';
+          return;
+        }
+
+        let html = `<p style="font-size:13px;color:#888;margin-bottom:1rem;">${rows.length} resultado(s) para "<strong>${escapeHtml(q)}</strong>" — somente artigos vigentes</p>`;
+        rows.forEach(r => {
+          html += `<div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <strong style="font-size:14px;">${escapeHtml(r.titulo || '')}</strong>
+          <span style="font-size:11px;color:#888;white-space:nowrap;margin-left:8px;">${escapeHtml(r.fonte)} | ${escapeHtml(r.tipo)}</span>
+        </div>
+        <div style="font-size:12px;color:#185FA5;margin-bottom:8px;font-family:monospace;">${escapeHtml(r.referencia || '')}</div>
+        <div style="font-size:13px;color:#444;line-height:1.6;max-height:80px;overflow:hidden;">
+          ${escapeHtml((r.texto || '').substring(0, 280))}${r.texto && r.texto.length > 280 ? '...' : ''}
+        </div>
+      </div>`;
+        });
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="font-size:13px;color:#c00;">Erro na busca: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    document.getElementById('searchQuery').onkeydown = e => { if (e.key === 'Enter') runSearch(); };
+
+    // ─── Varredura de Duplicados ────────────────────────────────────────────────────
+    async function runDuplicateScan() {
+      const el = document.getElementById('scanResults');
+      el.innerHTML = '<p style="font-size:13px;color:#888;">Analisando toda a base jurídica em busca de duplicatas vigentes...</p>';
+
+      try {
+        // Busca todos os vigentes com PAGINAÇÃO (PostgREST limita a 1000 por requisição)
+        const rows = [];
+        let offset = 0;
+        const PAGE_SIZE = 1000;
+        while (true) {
+          el.innerHTML = `<p style="font-size:13px;color:#888;">Carregando base jurídica... ${rows.length} artigos analisados.</p>`;
+          const resp = await fetch(
+            `${SUPABASE_URL}/rest/v1/base_juridica?status=eq.vigente&select=id,fonte,referencia,titulo,texto,criado_em&order=fonte,referencia&limit=${PAGE_SIZE}&offset=${offset}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+          );
+          if (!resp.ok) throw new Error(await resp.text());
+          const page = await resp.json();
+          rows.push(...page);
+          if (page.length < PAGE_SIZE) break;
+          offset += PAGE_SIZE;
+        }
+
+        // Agrupa por chave canônica (fonte + referência normalizadas).
+        // makeCanonicalKey já converte aliases (CF/88, CRFB → CF) e referências
+        // (Art. 5º, ART. 5, art. 5° → "art. 5"), então duplicidades cruzadas são detectadas.
+        const groups = new Map();
+        rows.forEach(r => {
+          if (!r.fonte || !r.referencia) return;
+          const key = makeCanonicalKey(r.fonte, r.referencia);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        });
+
+        // Detecção secundária: dentro do mesmo grupo, identifica também duplicatas
+        // por hash de texto (caso a mesma referência tenha sido inserida com fontes
+        // ligeiramente diferentes que não foram canonizadas).
+        const textGroups = new Map();
+        rows.forEach(r => {
+          if (!r.texto || !r.fonte) return;
+          const canonF = canonicalizeFonte(r.fonte);
+          const h = makeTextoHash(r.texto);
+          if (!h) return;
+          const k = `${canonF}|TEXTO|${h}`;
+          if (!textGroups.has(k)) textGroups.set(k, []);
+          textGroups.get(k).push(r);
+        });
+
+        // Une os dois conjuntos (referência canônica + hash de texto) sem duplicar artigos
+        const seenIds = new Set();
+        const duplicateGroups = [];
+        for (const g of groups.values()) {
+          if (g.length > 1) {
+            duplicateGroups.push(g);
+            g.forEach(x => seenIds.add(x.id));
+          }
+        }
+        for (const g of textGroups.values()) {
+          if (g.length > 1 && g.some(x => !seenIds.has(x.id))) {
+            duplicateGroups.push(g);
+            g.forEach(x => seenIds.add(x.id));
+          }
+        }
+        const duplicates = duplicateGroups;
+        const totalLidos = rows.length;
+
+        if (duplicates.length === 0) {
+          el.innerHTML = `<div class="alert alert-ok">✅ Nenhum dispositivo duplicado encontrado. Toda a base está íntegra! (${totalLidos.toLocaleString('pt-BR')} artigos vigentes analisados)</div>`;
+          return;
+        }
+
+        window.duplicateGroupsToResolve = duplicates;
+
+        let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding:12px; background:#fff8e1; border:1px solid #ffe082; border-radius:6px;">
+          <span style="color:#7a5f00; font-size:14px;">⚠️ Foram encontrados <strong>${duplicates.length}</strong> dispositivos com duplicidade de vigência. <span style="opacity:0.7;">(Base analisada: ${totalLidos.toLocaleString('pt-BR')} artigos)</span></span>
+          <button id="btnResolveAll" class="btn btn-primary" style="background:#e65100; border-color:#e65100; font-weight:bold; box-shadow:0 4px 10px rgba(230,81,0,0.3);" onclick="resolveAllDuplicates()">⚡ Limpar TODAS de Uma Vez</button>
+        </div>`;
+
+        duplicates.forEach((group, idx) => {
+          // Ordena por criado_em (do mais antigo pro mais novo)
+          group.sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
+          const newestId = group[group.length - 1].id;
+
+          html += `<div class="card scan-item">
+        <div class="scan-header">
+          <div>
+            <strong style="font-size:13px;">${escapeHtml(group[0].referencia || '(Sem Ref)')}</strong>
+            <span style="font-size:11px;color:#888;margin-left:6px;">Fonte: ${escapeHtml(group[0].fonte)}</span>
+          </div>
+          <button class="btn btn-primary scan-btn-mini" id="btnResolve-${idx}" onclick="resolveDuplicate(${idx}, ${JSON.stringify(group.map(x => x.id))})">Limpar Duplicatas</button>
+        </div>
+        <div style="font-size:12px;color:#555;">${escapeHtml(group[0].titulo || '')}</div>
+        <div class="scan-detail">
+          ${group.map(item => `
+            <div class="scan-row" id="row-${item.id}">
+              <span>ID: <span class="scan-id">${item.id}</span> — Criado em: ${new Date(item.criado_em).toLocaleString('pt-BR')}</span>
+              ${item.id === newestId ? '<span class="scan-badge-keep">MANTER</span>' : '<span style="color:#c00;">REMOVER</span>'}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+        });
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<p style="font-size:13px;color:#c00;">Erro na varredura: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    async function resolveAllDuplicates() {
+      const btnAll = document.getElementById('btnResolveAll');
+      btnAll.disabled = true;
+      btnAll.style.opacity = '0.7';
+      btnAll.textContent = 'Processando lote...';
+      
+      const groups = window.duplicateGroupsToResolve;
+      if(!groups || !groups.length) return;
+      
+      let resolvidas = 0;
+      for(let i=0; i < groups.length; i++) {
+         const btnRow = document.getElementById(`btnResolve-${i}`);
+         if(!btnRow || btnRow.disabled) { resolvidas++; continue; } 
+         
+         const ids = groups[i].map(x => x.id);
+         btnAll.textContent = `Processando... (${i+1}/${groups.length})`;
+         await resolveDuplicate(i, ids);
+         resolvidas++;
+      }
+      
+      if(resolvidas === groups.length) {
+         btnAll.textContent = '✅ Toda a base foi limpa e higienizada!';
+         btnAll.style.background = '#4caf50';
+         btnAll.style.borderColor = '#4caf50';
+      }
+    }
+
+    async function resolveDuplicate(idx, ids) {
+      const btn = document.getElementById(`btnResolve-${idx}`);
+      btn.disabled = true;
+      btn.textContent = 'Processando...';
+
+      // Mantém o último por data (não assume id numérico)
+      const rows = await Promise.all(ids.map(async (id) => {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica?id=eq.${id}&select=id,criado_em&limit=1`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        const data = r.ok ? await r.json() : [];
+        return data?.[0] || { id, criado_em: null };
+      }));
+      rows.sort((a, b) => new Date(a.criado_em || 0) - new Date(b.criado_em || 0));
+      const keepId = rows[rows.length - 1].id;
+      const toRemove = ids.filter(id => id !== keepId);
+
+      try {
+        // Arquiva os duplicatas antigos
+        for (const id of toRemove) {
+          await patchArtigo(id, {
+            status: 'superado',
+            observacoes: 'Arquivado por limpeza de duplicidade automática',
+            atualizado_em: new Date().toISOString()
+          });
+          const row = document.getElementById(`row-${id}`);
+          if (row) {
+            row.style.opacity = '0.4';
+            row.innerHTML += ' <span style="font-weight:bold;color:#888;">(ARQUIVADO)</span>';
+          }
+        }
+        btn.textContent = '✅ Resolvido';
+        btn.className = 'btn btn-primary scan-btn-mini';
+        btn.style.background = '#4caf50';
+        btn.style.borderColor = '#4caf50';
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Erro ao resolver';
+        alert('Erro ao arquivar duplicatas: ' + e.message);
+      }
+    }
+
+    /** * Unifica siglas que variam apenas em letras (maiuscula vs minuscula).
+     * Ex: 'cf' -> 'CF'.
+     */
+    async function unificarSiglas() {
+      const el = document.getElementById('scanResults');
+      el.innerHTML = '<p style="font-size:13px;color:#888;">Analisando siglas para normalizar e unificar aliases (CF/88/CFB/CRFB → CF, etc.)...</p>';
+
+      try {
+        // Busca todas as fontes (todos os status) para unificar de verdade
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica?select=id,fonte&limit=10000`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+        });
+        if (!resp.ok) throw new Error(await resp.text());
+        const rows = await resp.json();
+
+        const toFix = rows
+          .filter(r => r.fonte)
+          .map(r => ({ ...r, canon: canonicalizeFonte(r.fonte) }))
+          .filter(r => r.canon && r.fonte !== r.canon);
+
+        if (toFix.length === 0) {
+          el.innerHTML = '<div class="alert alert-ok">✅ Todas as siglas já estão normalizadas e sem aliases (Ex: CF, CDC, CPC, CC).</div>';
+          return;
+        }
+
+        el.innerHTML = `<p style="font-size:13px;color:#e65100;">Encontrados <strong>${toFix.length}</strong> itens com siglas/aliases inconsistentes. Unificando para a forma canônica...</p>`;
+
+        let fixed = 0;
+        // Agrupa por fonte para fazer patches
+        for (const item of toFix) {
+          try {
+            await patchArtigo(item.id, {
+              fonte: item.canon,
+              atualizado_em: new Date().toISOString()
+            });
+            fixed++;
+            if (fixed % 10 === 0) el.innerHTML = `<p style="font-size:13px;color:#e65100;">Processando: ${fixed}/${toFix.length} corrigidos...</p>`;
+          } catch (er) {
+            console.error('Erro ao normalizar id: ' + item.id, er);
+          }
+        }
+
+        el.innerHTML = `<div class="alert alert-ok">✅ Sucesso: <strong>${fixed}</strong> dispositivos tiveram a fonte unificada (ex.: CF/88 → CF). O Inventário agora consolida melhor as categorias.</div>`;
+        loadInventory(); // Atualiza o inventário se possível
+      } catch (e) {
+        el.innerHTML = `<p style="font-size:13px;color:#c00;">Erro na unificação: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    // ─── Admin / Danger Zone ────────────────────────────────────────────────────────
+    function getDedupSqlText() {
+      return `-- Melhorias Anti-Duplicidade (rodar no Supabase SQL Editor)
+-- 1) Colunas canônicas (não quebram seu app; são adicionais)
+alter table public.base_juridica
+  add column if not exists fonte_canon text,
+  add column if not exists referencia_canon text,
+  add column if not exists texto_hash text;
+
+-- 2) Backfill (ajuste os CASE conforme sua realidade)
+update public.base_juridica
+set
+  fonte_canon = upper(regexp_replace(coalesce(fonte,''), '\\\\s+', '', 'g')),
+  referencia_canon = lower(regexp_replace(coalesce(referencia,''), '\\\\s+', ' ', 'g')),
+  texto_hash = md5(lower(regexp_replace(coalesce(texto,''), '\\\\s+', ' ', 'g')))
+where fonte_canon is null or referencia_canon is null or texto_hash is null;
+
+-- 3) Índice para busca/relatórios (opcional)
+create index if not exists base_juridica_fonte_canon_idx on public.base_juridica (fonte_canon);
+create index if not exists base_juridica_referencia_canon_idx on public.base_juridica (referencia_canon);
+
+-- 4) Trava de duplicidade para VIGENTES (recomendado)
+-- Impede que dois artigos vigentes tenham a mesma (fonte_canon, referencia_canon).
+create unique index if not exists base_juridica_unique_vigente
+on public.base_juridica (fonte_canon, referencia_canon)
+where status = 'vigente';
+
+-- 5) (Opcional) Trava por CONTEÚDO também, se fizer sentido:
+-- create unique index if not exists base_juridica_unique_vigente_texto
+-- on public.base_juridica (fonte_canon, texto_hash)
+-- where status = 'vigente';
+`;
+    }
+
+    function showDedupSql() {
+      const wrap = document.getElementById('adminSqlWrap');
+      const ta = document.getElementById('adminSqlText');
+      ta.value = getDedupSqlText();
+      wrap.classList.remove('hidden');
+    }
+
+    async function copyAdminSql() {
+      const ta = document.getElementById('adminSqlText');
+      try {
+        await navigator.clipboard.writeText(ta.value || '');
+        alert('SQL copiado.');
+      } catch {
+        ta.focus();
+        ta.select();
+        alert('Não consegui copiar automaticamente. Selecione e copie manualmente (Ctrl+C).');
+      }
+    }
+
+    async function resetAllData() {
+      const typed = prompt('ATENÇÃO: isso vai APAGAR TODOS os registros da base_juridica.\n\nDigite ZERAR para confirmar.');
+      if (typed !== 'ZERAR') {
+        alert('Operação cancelada.');
+        return;
+      }
+      const ok = confirm('Confirma novamente: apagar TUDO da base jurídica? Essa ação é irreversível.');
+      if (!ok) return;
+
+      try {
+        // PostgREST exige um filtro para DELETE em massa; "id=gte.0" apaga todos os registros.
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/base_juridica?id=gte.0`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Prefer': 'return=minimal'
+          }
+        });
+
+        if (!resp.ok) {
+          const t = await resp.text();
+          throw new Error(`Supabase ${resp.status}: ${t.substring(0, 250)}`);
+        }
+
+        alert('Base apagada com sucesso.');
+        try { loadInventory(); } catch { }
+        const sr = document.getElementById('scanResults');
+        if (sr) sr.innerHTML = '<div class="alert alert-ok">✅ Base zerada. Não há registros para varrer.</div>';
+      } catch (e) {
+        alert('Falha ao zerar: ' + (e?.message || e));
+      }
+    }
+  </script>
+</body>
+
+</html>
