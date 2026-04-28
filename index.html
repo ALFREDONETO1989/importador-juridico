@@ -774,18 +774,23 @@
       <div class="topbar-title">Banco de Fontes de Lei</div>
       <div class="topbar-sub">Giffoni & Almeida Advogados — Manaus/AM</div>
     </div>
-    <div style="font-size:13px;opacity:0.7;display:flex;align-items:center;">
-      <span class="status-dot"></span> Supabase conectado
+    <div style="display:flex;align-items:center;gap:18px;">
+      <span id="topbarTotal" style="font-size:12px;opacity:0.6;"></span>
+      <a href="dashboard.html" style="font-size:12px;color:#fff;opacity:0.7;text-decoration:none;" title="Árvore de Controle">⚖️ Dashboard</a>
+      <div style="font-size:13px;opacity:0.7;display:flex;align-items:center;">
+        <span class="status-dot"></span> Supabase conectado
+      </div>
     </div>
   </div>
 
   <div class="main">
 
     <div class="tabs">
-      <div class="tab active" onclick="showTab('importar')">Importar PDF</div>
-      <div class="tab" onclick="showTab('inventario')">Inventário da base</div>
-      <div class="tab" onclick="showTab('buscar')">Testar busca</div>
-      <div class="tab" onclick="showTab('varredura')">Varredura de Duplicados</div>
+      <div class="tab active" onclick="showTab('importar')">Importar</div>
+      <div class="tab" onclick="showTab('inventario')">Inventário</div>
+      <div class="tab" onclick="showTab('buscar')">Busca</div>
+      <div class="tab" onclick="showTab('varredura')">Duplicados</div>
+      <div class="tab" onclick="showTab('historico')">Histórico</div>
     </div>
 
     <div class="tab-pane active" id="tab-importar">
@@ -897,10 +902,29 @@
         <input type="hidden" id="isPdf" value="false" />
 
         <div id="zonePlanalto" style="display:block; padding: 15px; border: 1px dashed #ced4da; border-radius: 8px; background: #f8f9fa;">
-           <label style="font-weight:600;margin-bottom:8px;display:block;">URL Oficial da Lei (Planalto):</label>
-           <input type="text" id="urlPlanalto" placeholder="Ex: http://www.planalto.gov.br/ccivil_03/leis/l8069.htm" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;" oninput="autoDetectFromUrl(this.value)" />
-           <div id="urlAiStatus" style="margin-top:8px;min-height:20px;"></div>
-           <small style="display:block;margin-top:4px;color:#495057;">Cole a URL → os campos são preenchidos automaticamente. A IA refina os dados com precisão em seguida.</small>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="font-weight:600;">URL Oficial da Lei (Planalto):</label>
+            <label style="font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:5px;">
+              <input type="checkbox" id="modoLote" onchange="toggleModoLote(this.checked)" /> Importar múltiplas URLs (Lote)
+            </label>
+          </div>
+          <!-- URL única -->
+          <div id="zoneUrlUnica">
+            <input type="text" id="urlPlanalto" placeholder="Ex: http://www.planalto.gov.br/ccivil_03/leis/l8069.htm" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;" oninput="autoDetectFromUrl(this.value)" />
+            <div id="urlAiStatus" style="margin-top:8px;min-height:20px;"></div>
+          </div>
+          <!-- Multi-URL lote -->
+          <div id="zoneUrlLote" style="display:none;">
+            <textarea id="urlsLote" rows="6" placeholder="Cole uma URL por linha:&#10;http://www.planalto.gov.br/ccivil_03/leis/l8069.htm&#10;http://www.planalto.gov.br/ccivil_03/leis/l8078.htm&#10;http://www.planalto.gov.br/ccivil_03/leis/l13105.htm" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:4px;font-size:12px;font-family:monospace;resize:vertical;"></textarea>
+            <div id="loteStatus" style="margin-top:8px;min-height:20px;font-size:12px;color:#555;"></div>
+            <small style="color:#888;">Cada URL será importada em sequência. Os campos Tipo/Fonte/Área são detectados automaticamente por URL.</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+            <small style="color:#495057;flex:1;">Cole a URL → campos preenchidos automaticamente. A IA refina com precisão.</small>
+            <label style="font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;">
+              <input type="checkbox" id="modoPreview" /> Preview antes de inserir
+            </label>
+          </div>
         </div>
 
         <div id="zonePDF" style="display:none;">
@@ -959,6 +983,16 @@
 
         <div id="alertFinal" class="hidden" style="margin-top:1rem;"></div>
 
+        <div id="tesesWrap" class="hidden" style="margin-top:1rem;padding:14px;background:#e8f5e9;border:1px solid #c8e6c9;border-radius:8px;">
+          <div style="font-size:13px;font-weight:600;color:#2e7d32;margin-bottom:8px;">🧠 Gerar Teses Jurídicas com IA</div>
+          <p style="font-size:12px;color:#555;margin-bottom:10px;">Os artigos foram importados sem teses. Deseja usar IA para gerar automaticamente <strong>tese de ataque</strong> e <strong>tese de defesa</strong> para cada artigo?</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" style="background:#2e7d32;border-color:#2e7d32;" onclick="gerarTesesFonte()">⚡ Gerar teses agora</button>
+            <button class="btn" onclick="document.getElementById('tesesWrap').classList.add('hidden')">Agora não</button>
+            <span id="tesesProgress" style="font-size:12px;color:#555;"></span>
+          </div>
+        </div>
+
         <div id="relatorioWrap" class="relatorio hidden">
           <div class="relatorio-title">⚠️ RELATÓRIO DE SUBSTITUIÇÕES LEGISLATIVAS</div>
           <div id="relatorioContent"></div>
@@ -970,13 +1004,18 @@
     <div class="tab-pane" id="tab-inventario">
       <div class="card">
         <div class="card-title">Base jurídica atual</div>
-        <div style="display:flex;gap:8px;margin-bottom:1rem;align-items:center;">
+        <div style="display:flex;gap:8px;margin-bottom:1rem;align-items:center;flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="loadInventory()">Atualizar inventário</button>
           <label style="font-size:13px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="showHistorico" onchange="loadInventory()" />
             Mostrar revogados / superados
           </label>
+          <div style="margin-left:auto;display:flex;gap:6px;">
+            <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="exportarBase('json')">⬇ JSON</button>
+            <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="exportarBase('csv')">⬇ CSV</button>
+          </div>
         </div>
+        <p style="font-size:12px;color:#888;margin-bottom:1rem;">Clique em uma fonte para visualizar todos os seus artigos.</p>
         <div id="inventoryContent">
           <p style="font-size:13px;color:#888;">Clique em "Atualizar inventário" para carregar.</p>
         </div>
@@ -985,15 +1024,52 @@
 
     <div class="tab-pane" id="tab-buscar">
       <div class="card">
-        <div class="card-title">Testar busca na base</div>
-        <div style="display:flex;gap:8px;margin-bottom:1rem;">
+        <div class="card-title">Busca na base jurídica</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
           <input type="text" id="searchQuery"
             placeholder="Ex: responsabilidade objetiva CDC, tutela urgência, prescrição..."
             style="flex:1;padding:10px 14px;font-size:13px;border:1px solid #d5d2c8;border-radius:8px;background:#faf9f7;outline:none;" />
           <button class="btn btn-primary" onclick="runSearch()">Buscar</button>
         </div>
-        <p style="font-size:12px;color:#888;margin-bottom:1rem;">A busca retorna apenas artigos
-          <strong>vigentes</strong>. Artigos revogados ou substituídos não aparecem.</p>
+        <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;">
+          <select id="filterFonte" style="padding:6px 10px;font-size:12px;border:1px solid #d5d2c8;border-radius:6px;background:#faf9f7;color:#555;">
+            <option value="">Todas as fontes</option>
+          </select>
+          <select id="filterTipo" style="padding:6px 10px;font-size:12px;border:1px solid #d5d2c8;border-radius:6px;background:#faf9f7;color:#555;">
+            <option value="">Todos os tipos</option>
+            <option value="lei">Lei</option>
+            <option value="lei_complementar">Lei Complementar</option>
+            <option value="decreto_lei">Decreto-Lei</option>
+            <option value="decreto">Decreto</option>
+            <option value="medida_provisoria">Medida Provisória</option>
+            <option value="emenda_constitucional">Emenda Constitucional</option>
+            <option value="sumula_stj">Súmula STJ</option>
+            <option value="sumula_stf">Súmula STF</option>
+            <option value="sumula_vinculante">Súmula Vinculante</option>
+            <option value="tese_repetitivo">Tese Repetitiva</option>
+            <option value="jurisprudencia">Jurisprudência</option>
+          </select>
+          <select id="filterArea" style="padding:6px 10px;font-size:12px;border:1px solid #d5d2c8;border-radius:6px;background:#faf9f7;color:#555;">
+            <option value="">Todas as áreas</option>
+            <option value="consumidor">Consumidor</option>
+            <option value="civil">Civil</option>
+            <option value="penal">Penal</option>
+            <option value="processual_civil">Processual Civil</option>
+            <option value="trabalhista">Trabalhista</option>
+            <option value="tributario">Tributário</option>
+            <option value="administrativo">Administrativo</option>
+            <option value="constitucional">Constitucional</option>
+            <option value="familia">Família</option>
+            <option value="empresarial">Empresarial</option>
+          </select>
+          <select id="filterLimite" style="padding:6px 10px;font-size:12px;border:1px solid #d5d2c8;border-radius:6px;background:#faf9f7;color:#555;">
+            <option value="8">8 resultados</option>
+            <option value="20">20 resultados</option>
+            <option value="50">50 resultados</option>
+          </select>
+          <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="limparFiltros()">Limpar filtros</button>
+        </div>
+        <p style="font-size:12px;color:#888;margin-bottom:1rem;">Retorna apenas artigos <strong>vigentes</strong>. Use os filtros para refinar.</p>
         <div id="searchResults"></div>
       </div>
     </div>
@@ -1037,6 +1113,73 @@
       </div>
     </div>
 
+    <!-- Aba Histórico -->
+    <div class="tab-pane" id="tab-historico">
+      <div class="card">
+        <div class="card-title">Histórico de Importações</div>
+        <div style="display:flex;gap:8px;margin-bottom:1rem;">
+          <button class="btn btn-primary" onclick="renderHistoricoTab()">Atualizar</button>
+          <button class="btn btn-danger" onclick="limparHistorico()">Limpar histórico</button>
+        </div>
+        <div id="historicoContent">
+          <p style="font-size:13px;color:#888;">Clique em "Atualizar" para carregar.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ MODAL: Visualizador de Leis ═══ -->
+  <div id="lawViewerOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;backdrop-filter:blur(2px);" onclick="closeLawViewer(event)">
+    <div id="lawViewerPanel" style="position:absolute;top:0;right:0;bottom:0;width:min(780px,100vw);background:#fff;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,0.15);overflow:hidden;">
+      <!-- Header -->
+      <div style="background:#1a1a1a;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;">
+        <div style="flex:1;">
+          <div id="lwTitle" style="font-size:16px;font-weight:700;"></div>
+          <div id="lwSubtitle" style="font-size:12px;opacity:0.6;margin-top:2px;"></div>
+        </div>
+        <button onclick="closeLawViewer()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;opacity:0.7;padding:4px 8px;">×</button>
+      </div>
+      <!-- Toolbar -->
+      <div style="padding:12px 16px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:center;flex-shrink:0;background:#fafafa;">
+        <input id="lwSearch" type="text" placeholder="Buscar dentro desta lei..." style="flex:1;padding:8px 12px;font-size:13px;border:1px solid #d5d2c8;border-radius:6px;background:#fff;outline:none;" oninput="filtrarLawViewer(this.value)" />
+        <select id="lwStatusFilter" style="padding:7px 10px;font-size:12px;border:1px solid #d5d2c8;border-radius:6px;background:#fff;" onchange="filtrarLawViewer(document.getElementById('lwSearch').value)">
+          <option value="vigente">Vigentes</option>
+          <option value="todos">Todos</option>
+          <option value="vetado">Vetados/Revogados</option>
+        </select>
+        <span id="lwCount" style="font-size:12px;color:#888;white-space:nowrap;"></span>
+      </div>
+      <!-- Lista de artigos (esquerda) + Texto completo (direita) -->
+      <div style="display:flex;flex:1;overflow:hidden;">
+        <!-- Lista -->
+        <div id="lwList" style="width:260px;flex-shrink:0;overflow-y:auto;border-right:1px solid #eee;"></div>
+        <!-- Detalhe -->
+        <div id="lwDetail" style="flex:1;overflow-y:auto;padding:20px;font-size:13px;line-height:1.7;color:#333;">
+          <p style="color:#aaa;text-align:center;margin-top:40px;">Selecione um artigo ao lado</p>
+        </div>
+      </div>
+      <!-- Footer paginação -->
+      <div id="lwPagination" style="padding:10px 16px;border-top:1px solid #eee;display:flex;gap:8px;align-items:center;justify-content:center;flex-shrink:0;background:#fafafa;font-size:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: Preview pré-inserção ═══ -->
+  <div id="previewOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1001;backdrop-filter:blur(2px);">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,95vw);max-height:85vh;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+      <div style="background:#1a1a1a;color:#fff;padding:16px 20px;display:flex;align-items:center;">
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:700;">Preview — Artigos a importar</div>
+          <div id="previewSubtitle" style="font-size:12px;opacity:0.6;"></div>
+        </div>
+        <button onclick="cancelarPreview()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">×</button>
+      </div>
+      <div id="previewList" style="overflow-y:auto;flex:1;padding:16px;"></div>
+      <div style="padding:14px 20px;border-top:1px solid #eee;display:flex;gap:10px;justify-content:flex-end;background:#fafafa;">
+        <button class="btn" onclick="cancelarPreview()">Cancelar</button>
+        <button class="btn btn-primary" id="btnConfirmarPreview" onclick="confirmarPreview()">✅ Confirmar e Inserir</button>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1281,9 +1424,10 @@ Exemplos:
 
     // ─── UI helpers ────────────────────────────────────────────────────────────────
     function showTab(name) {
-      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['importar', 'inventario', 'buscar', 'varredura'][i] === name));
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['importar', 'inventario', 'buscar', 'varredura', 'historico'][i] === name));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
+      if (name === 'historico') renderHistoricoTab();
     }
 
     function setModo(modo) {
@@ -1652,6 +1796,9 @@ Exemplos:
       // Uniformiza ordinal: "1o", "1º", "1°", "1." → "1"
       s = s.replace(/(\d+)\s*(º|°|o)\b/g, '$1');
       s = s.replace(/\b(\d+)\.(?=\s|$)/g, '$1');
+      // Remove ponto final solto após número de artigo (ex: "art. 100." → "art. 100")
+      s = s.replace(/(\bart\.\s*[\d.]+)-?([a-z])?\s*\.$/, (m, base, suf) => (base + (suf || '')).trimEnd());
+      s = s.replace(/\.$/, '').trim();
 
       // Remove "da/do/de" repetidos e pontuação solta
       s = s.replace(/\s*[,;:]\s*/g, ' ');
@@ -2316,11 +2463,13 @@ ${chunk}`
       const isPdf = document.getElementById('isPdf').value === 'true';
       const urlPlanalto = document.getElementById('urlPlanalto') ? document.getElementById('urlPlanalto').value.trim() : '';
 
+      const isLote = !isPdf && document.getElementById('modoLote')?.checked;
+
       if (isPdf && !selectedFile) {
         alert('Selecione um arquivo PDF primeiro.');
         return;
       }
-      if (!isPdf && !urlPlanalto) {
+      if (!isPdf && !isLote && !urlPlanalto) {
         alert('Insira a URL do Planalto primeiro.');
         return;
       }
@@ -2351,7 +2500,9 @@ ${chunk}`
       updateStats();
 
       try {
-        if (!isPdf) {
+        if (!isPdf && isLote) {
+          await processarPlanaltoLote(cfg);
+        } else if (!isPdf) {
           await processarPlanalto(cfg, urlPlanalto);
         } else {
           if (modoAtual === 'nova') await processarNova(cfg);
@@ -2571,6 +2722,17 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
         log(`✅ Importação limpa: ${toInsertNew.length} artigo(s) novos para inserir.`, 'info');
       }
 
+      // ── Preview pré-inserção ──
+      if (document.getElementById('modoPreview')?.checked) {
+        setProgress(50, 'Aguardando confirmação do preview...');
+        const confirmed = await mostrarPreview(toInsert);
+        if (!confirmed) {
+          log('Importação cancelada pelo usuário no preview.', 'warn');
+          setProgress(0, '');
+          return;
+        }
+      }
+
       const BATCH_SIZE = 50;
       let insertedCount = 0;
       const novosRefs = [];
@@ -2625,6 +2787,10 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
       document.getElementById('processDesc').innerHTML = `<span style='color:green;font-weight:600;'>Importação finalizada!</span> ${insertedCount} normas carregadas sem gastar IA.`;
       mostrarRelatorio(relatorioDummy, cfg.fonte, '');
       setProgress(100, 'Tudo Pronto!');
+
+      // Registra histórico e exibe botão de teses
+      logImportacao({ fonte: cfg.fonte, url: urlPlanalto, inseridos: toInsertNew.length, ignorados: toUpdate.length });
+      mostrarBotaoTeses(cfg.fonte, toInsertNew.length);
     }
 
     /** Modo Nova: insere sem comparação (comportamento original melhorado). */
@@ -3014,19 +3180,24 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
         if (!respVig.ok) throw new Error(await respVig.text());
         const rows = await respVig.json();
 
-        // Contagem de revogados/superados por fonte (se marcado)
+        // Contagem de revogados/superados por fonte (paginada — evita corte em 1000 linhas)
         let historico = {};
         if (showHistorico) {
-          const respHist = await fetch(
-            `${SUPABASE_URL}/rest/v1/base_juridica?select=fonte,status&status=in.(revogado,superado)`,
-            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'count=estimated' } }
-          );
-          if (respHist.ok) {
+          let histOffset = 0;
+          const HIST_PAGE = 1000;
+          while (true) {
+            const respHist = await fetch(
+              `${SUPABASE_URL}/rest/v1/base_juridica?select=fonte,status&status=in.(revogado,superado)&limit=${HIST_PAGE}&offset=${histOffset}`,
+              { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+            );
+            if (!respHist.ok) break;
             const hist = await respHist.json();
             hist.forEach(r => {
               if (!historico[r.fonte]) historico[r.fonte] = { revogado: 0, superado: 0 };
               historico[r.fonte][r.status] = (historico[r.fonte][r.status] || 0) + 1;
             });
+            if (hist.length < HIST_PAGE) break;
+            histOffset += HIST_PAGE;
           }
         }
 
@@ -3038,6 +3209,10 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
         };
 
         const totalVig = rows.reduce((s, r) => s + parseInt(r.total), 0);
+        // Atualiza counter no topbar
+        const topbarEl = document.getElementById('topbarTotal');
+        if (topbarEl) topbarEl.textContent = `${totalVig.toLocaleString('pt-BR')} artigos`;
+
         let html = `<p style="font-size:13px;color:#888;margin-bottom:1rem;">Artigos vigentes na base: <strong style="color:#1a1a1a">${totalVig.toLocaleString('pt-BR')}</strong></p>`;
         html += `<table class="inventory"><thead><tr><th>Fonte</th><th>Tipo</th><th>Vigentes</th><th>Histórico</th><th>Áreas</th></tr></thead><tbody>`;
 
@@ -3050,8 +3225,8 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
             if (hist.superado) histHtml += `<span class="badge badge-sup">${hist.superado} sup.</span> `;
             if (hist.revogado) histHtml += `<span class="badge badge-rev">${hist.revogado} rev.</span>`;
           }
-          html += `<tr>
-        <td><strong>${escapeHtml(r.fonte)}</strong></td>
+          html += `<tr style="cursor:pointer;" onclick="openLawViewer('${escapeHtml(r.fonte)}', '${escapeHtml(r.tipo)}')" title="Clique para ver os artigos de ${escapeHtml(r.fonte)}">
+        <td><strong style="color:#185FA5;">${escapeHtml(r.fonte)}</strong> <span style="font-size:10px;color:#aaa;">▶</span></td>
         <td>${typeBadge(r.tipo)}</td>
         <td><strong>${r.total}</strong></td>
         <td style="font-size:12px;">${histHtml}</td>
@@ -3068,34 +3243,61 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
     // ─── Busca ──────────────────────────────────────────────────────────────────────
     async function runSearch() {
       const q = document.getElementById('searchQuery').value.trim();
-      if (!q) return;
+      const fonte = document.getElementById('filterFonte')?.value || '';
+      const tipo = document.getElementById('filterTipo')?.value || '';
+      const area = document.getElementById('filterArea')?.value || '';
+      const limite = parseInt(document.getElementById('filterLimite')?.value || '20') || 20;
+
+      if (!q && !fonte && !tipo && !area) return;
+
       const el = document.getElementById('searchResults');
       el.innerHTML = '<p style="font-size:13px;color:#888;">Buscando...</p>';
 
       try {
-        const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/buscar_juridico`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-          body: JSON.stringify({ p_query: q, p_limite: 8 })
-        });
-        if (!resp.ok) throw new Error(await resp.text());
-        const rows = await resp.json();
+        // Try RPC first (full-text), then fall back to ilike if no RPC
+        let rows = [];
+        if (q) {
+          const rpcResp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/buscar_juridico`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+            body: JSON.stringify({ p_query: q, p_limite: limite })
+          });
+          if (rpcResp.ok) {
+            rows = await rpcResp.json();
+          } else {
+            // Fallback: ilike on texto
+            let url = `${SUPABASE_URL}/rest/v1/base_juridica?status=eq.vigente&texto=ilike.${encodeURIComponent('%' + q + '%')}&limit=${limite}&select=id,referencia,titulo,fonte,tipo,texto,status`;
+            const fr = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+            if (fr.ok) rows = await fr.json();
+          }
+        } else {
+          // No text query — just use filters
+          let url = `${SUPABASE_URL}/rest/v1/base_juridica?status=eq.vigente&limit=${limite}&select=id,referencia,titulo,fonte,tipo,texto,status&order=fonte,referencia`;
+          const fr = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+          if (fr.ok) rows = await fr.json();
+        }
+
+        // Apply client-side filters for fonte/tipo/area (RPC doesn't filter these)
+        if (fonte) rows = rows.filter(r => (canonicalizeFonte(r.fonte) || r.fonte) === fonte);
+        if (tipo) rows = rows.filter(r => r.tipo === tipo);
+        if (area) rows = rows.filter(r => (r.area_direito || '').toLowerCase().includes(area.toLowerCase()));
 
         if (!rows.length) {
-          el.innerHTML = '<p style="font-size:13px;color:#888;">Nenhum resultado encontrado. Tente outros termos.</p>';
+          el.innerHTML = '<p style="font-size:13px;color:#888;">Nenhum resultado encontrado. Tente outros termos ou filtros.</p>';
           return;
         }
 
-        let html = `<p style="font-size:13px;color:#888;margin-bottom:1rem;">${rows.length} resultado(s) para "<strong>${escapeHtml(q)}</strong>" — somente artigos vigentes</p>`;
+        const desc = [q ? `"${escapeHtml(q)}"` : null, fonte ? `fonte: ${escapeHtml(fonte)}` : null, tipo ? `tipo: ${escapeHtml(tipo)}` : null].filter(Boolean).join(', ');
+        let html = `<p style="font-size:13px;color:#888;margin-bottom:1rem;">${rows.length} resultado(s) — ${desc}</p>`;
         rows.forEach(r => {
           html += `<div class="card" style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
           <strong style="font-size:14px;">${escapeHtml(r.titulo || '')}</strong>
-          <span style="font-size:11px;color:#888;white-space:nowrap;margin-left:8px;">${escapeHtml(r.fonte)} | ${escapeHtml(r.tipo)}</span>
+          <span style="font-size:11px;color:#888;white-space:nowrap;margin-left:8px;">${escapeHtml(r.fonte || '')} | ${escapeHtml(r.tipo || '')}</span>
         </div>
         <div style="font-size:12px;color:#185FA5;margin-bottom:8px;font-family:monospace;">${escapeHtml(r.referencia || '')}</div>
         <div style="font-size:13px;color:#444;line-height:1.6;max-height:80px;overflow:hidden;">
-          ${escapeHtml((r.texto || '').substring(0, 280))}${r.texto && r.texto.length > 280 ? '...' : ''}
+          ${escapeHtml((r.texto || '').substring(0, 280))}${(r.texto || '').length > 280 ? '...' : ''}
         </div>
       </div>`;
         });
@@ -3106,6 +3308,8 @@ ALTER TABLE base_juridica ADD CONSTRAINT base_juridica_tipo_check CHECK (tipo IN
     }
 
     document.getElementById('searchQuery').onkeydown = e => { if (e.key === 'Enter') runSearch(); };
+    // Popula filtro de fontes ao abrir aba de busca
+    populateFilterFonte();
 
     // ─── Varredura de Duplicados ────────────────────────────────────────────────────
     async function runDuplicateScan() {
@@ -3384,6 +3588,375 @@ where status = 'vigente';
         ta.select();
         alert('Não consegui copiar automaticamente. Selecione e copie manualmente (Ctrl+C).');
       }
+    }
+
+    // ─── Law Viewer ─────────────────────────────────────────────────────────────────
+    const _lwState = {
+      fonte: null, tipo: null,
+      rows: [], filtered: [], page: 0, pageSize: 30,
+      search: '', statusFilter: 'all', selected: null
+    };
+
+    async function openLawViewer(fonte, tipo) {
+      _lwState.fonte = fonte;
+      _lwState.tipo = tipo || '';
+      _lwState.rows = [];
+      _lwState.page = 0;
+      _lwState.search = '';
+      _lwState.statusFilter = 'all';
+      _lwState.selected = null;
+
+      const overlay = document.getElementById('lawViewerOverlay');
+      overlay.style.display = 'block';
+      document.getElementById('lwTitle').textContent = fonte;
+      document.getElementById('lwSearch').value = '';
+      document.getElementById('lwStatusFilter').value = 'all';
+      document.getElementById('lwDetail').innerHTML = '<p style="color:#aaa;font-size:13px;padding:16px;">Selecione um artigo para ver o texto completo.</p>';
+      document.getElementById('lwList').innerHTML = '<p style="color:#aaa;font-size:13px;padding:8px;">Carregando...</p>';
+      document.getElementById('lwCount').textContent = '';
+
+      try {
+        const aliases = fonteAliasesForQuery(fonte);
+        const orFilter = aliases.map(a => `fonte.eq.${encodeURIComponent(a)}`).join(',');
+        const PAGE_SIZE = 1000;
+        let offset = 0;
+        while (true) {
+          const resp = await fetch(
+            `${SUPABASE_URL}/rest/v1/base_juridica?or=(${orFilter})&select=id,referencia,titulo,status,texto,tags,tese_ataque,tese_defesa&order=referencia&limit=${PAGE_SIZE}&offset=${offset}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+          );
+          if (!resp.ok) throw new Error(await resp.text());
+          const page = await resp.json();
+          _lwState.rows.push(...page);
+          if (page.length < PAGE_SIZE) break;
+          offset += PAGE_SIZE;
+        }
+        filtrarLawViewer();
+      } catch (e) {
+        document.getElementById('lwList').innerHTML = `<p style="color:#c00;font-size:13px;padding:8px;">Erro: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    function filtrarLawViewer() {
+      // Read current values from DOM controls (called by HTML oninput/onchange)
+      const srchEl = document.getElementById('lwSearch');
+      const sfEl = document.getElementById('lwStatusFilter');
+      const q = ((srchEl ? srchEl.value : '') || '').toLowerCase();
+      const sf = sfEl ? sfEl.value : 'vigente'; // 'vigente' | 'todos' | 'vetado'
+      _lwState.filtered = _lwState.rows.filter(r => {
+        if (sf === 'vetado' && r.status !== 'vetado' && r.status !== 'revogado') return false;
+        if (sf === 'vigente' && r.status !== 'vigente') return false;
+        // 'todos' = no status filter
+        if (q) {
+          const haystack = ((r.referencia || '') + ' ' + (r.titulo || '') + ' ' + (r.texto || '')).toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+      _lwState.page = 0;
+      renderLwList();
+    }
+
+    function renderLwList() {
+      const el = document.getElementById('lwList');
+      const total = _lwState.filtered.length;
+      const ps = _lwState.pageSize;
+      const start = _lwState.page * ps;
+      const slice = _lwState.filtered.slice(start, start + ps);
+
+      document.getElementById('lwCount').textContent = `${total} artigo${total !== 1 ? 's' : ''}`;
+
+      if (total === 0) {
+        el.innerHTML = '<p style="color:#aaa;font-size:13px;padding:8px;">Nenhum artigo encontrado.</p>';
+        document.getElementById('lwPagination').innerHTML = '';
+        return;
+      }
+
+      const statusColor = { vigente: '#4caf50', revogado: '#f44336', vetado: '#ff9800', superado: '#9e9e9e' };
+      el.innerHTML = slice.map(r => {
+        const sc = statusColor[r.status] || '#9e9e9e';
+        const isSelected = _lwState.selected && _lwState.selected.id === r.id;
+        return `<div class="lw-item${isSelected ? ' lw-item-selected' : ''}" onclick="selectArtigoLw(${r.id})" style="padding:7px 10px;border-bottom:1px solid #2a2a2a;cursor:pointer;background:${isSelected ? '#1e2d3d' : 'transparent'};border-left:3px solid ${sc};">
+          <div style="font-weight:600;font-size:12px;color:#e0e0e0;">${escapeHtml(r.referencia || '—')}</div>
+          <div style="font-size:11px;color:#9e9e9e;margin-top:2px;">${escapeHtml((r.texto || '').substring(0, 80))}${(r.texto || '').length > 80 ? '…' : ''}</div>
+        </div>`;
+      }).join('');
+
+      renderLwPagination(total, ps);
+    }
+
+    function selectArtigoLw(id) {
+      const r = _lwState.filtered.find(x => x.id === id);
+      if (!r) return;
+      _lwState.selected = r;
+      renderLwList();
+
+      const statusLabels = { vigente: '🟢 Vigente', revogado: '🔴 Revogado', vetado: '🟠 Vetado', superado: '⚫ Superado' };
+      const tags = (r.tags || []).map(t => `<span style="display:inline-block;background:#1e3a5f;color:#90caf9;font-size:10px;padding:2px 6px;border-radius:10px;margin:2px;">${escapeHtml(t)}</span>`).join('');
+      document.getElementById('lwDetail').innerHTML = `
+        <div style="padding:16px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <span style="font-size:15px;font-weight:700;color:#e0e0e0;">${escapeHtml(r.referencia || '')}</span>
+            <span style="font-size:11px;">${statusLabels[r.status] || r.status}</span>
+          </div>
+          ${tags ? `<div style="margin-bottom:10px;">${tags}</div>` : ''}
+          <pre style="white-space:pre-wrap;font-size:12px;color:#ccc;background:#1a1a1a;border-radius:6px;padding:12px;max-height:280px;overflow-y:auto;line-height:1.6;">${escapeHtml(r.texto || '')}</pre>
+          ${r.tese_ataque ? `<div style="margin-top:10px;"><span style="font-size:11px;font-weight:600;color:#ef9a9a;">TESE DE ATAQUE</span><p style="font-size:12px;color:#ccc;margin-top:4px;">${escapeHtml(r.tese_ataque)}</p></div>` : ''}
+          ${r.tese_defesa ? `<div style="margin-top:8px;"><span style="font-size:11px;font-weight:600;color:#a5d6a7;">TESE DE DEFESA</span><p style="font-size:12px;color:#ccc;margin-top:4px;">${escapeHtml(r.tese_defesa)}</p></div>` : ''}
+        </div>`;
+    }
+
+    function renderLwPagination(total, ps) {
+      const pages = Math.ceil(total / ps);
+      const cur = _lwState.page;
+      if (pages <= 1) { document.getElementById('lwPagination').innerHTML = ''; return; }
+      let html = '';
+      if (cur > 0) html += `<button onclick="_lwState.page=${cur-1};renderLwList()" style="padding:3px 8px;margin:2px;font-size:11px;background:#333;border:1px solid #555;color:#ccc;border-radius:4px;cursor:pointer;">‹</button>`;
+      html += `<span style="font-size:11px;color:#aaa;margin:0 6px;">${cur+1} / ${pages}</span>`;
+      if (cur < pages - 1) html += `<button onclick="_lwState.page=${cur+1};renderLwList()" style="padding:3px 8px;margin:2px;font-size:11px;background:#333;border:1px solid #555;color:#ccc;border-radius:4px;cursor:pointer;">›</button>`;
+      document.getElementById('lwPagination').innerHTML = html;
+    }
+
+    function closeLawViewer(evt) {
+      // Only close when clicking the overlay backdrop (not the panel itself)
+      if (evt && evt.target !== document.getElementById('lawViewerOverlay')) return;
+      document.getElementById('lawViewerOverlay').style.display = 'none';
+      _lwState.fonte = null;
+    }
+
+
+    // ─── Multi-URL (Lote) ────────────────────────────────────────────────────────────
+    function toggleModoLote(checked) {
+      document.getElementById('zoneUrlUnica').style.display = checked ? 'none' : '';
+      document.getElementById('zoneUrlLote').style.display = checked ? '' : 'none';
+    }
+
+    async function processarPlanaltoLote(cfg) {
+      const ta = document.getElementById('urlsLote');
+      const urls = (ta.value || '').split('\n').map(u => u.trim()).filter(u => u.startsWith('http'));
+      if (urls.length === 0) { throw new Error('Nenhuma URL válida encontrada. Coloque uma URL por linha.'); }
+
+      let ok = 0, fail = 0;
+      for (let i = 0; i < urls.length; i++) {
+        if (isProcessingCanceled) throw new Error('Parado pelo usuário.');
+        log(`Lote: processando URL ${i+1}/${urls.length}: ${urls[i]}`, 'info');
+        setProgress(Math.round((i / urls.length) * 100), `Lote: ${i+1} de ${urls.length}...`);
+        try {
+          await processarPlanalto(cfg, urls[i]);
+          ok++;
+        } catch (e) {
+          fail++;
+          log(`Erro na URL ${i+1}: ${e.message}`, 'err');
+        }
+      }
+      log(`Lote concluído: ${ok} importadas com sucesso, ${fail} falha(s).`, ok > 0 ? 'ok' : 'warn');
+      setProgress(100, 'Lote finalizado!');
+    }
+
+    // ─── Export ──────────────────────────────────────────────────────────────────────
+    async function exportarBase(fmt) {
+      try {
+        const rows = [];
+        let offset = 0;
+        const PAGE_SIZE = 1000;
+        while (true) {
+          const resp = await fetch(
+            `${SUPABASE_URL}/rest/v1/base_juridica?status=neq.superado&select=id,fonte,referencia,titulo,texto,status,tags,tese_ataque,tese_defesa,criado_em&order=fonte,referencia&limit=${PAGE_SIZE}&offset=${offset}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+          );
+          if (!resp.ok) throw new Error(await resp.text());
+          const page = await resp.json();
+          rows.push(...page);
+          if (page.length < PAGE_SIZE) break;
+          offset += PAGE_SIZE;
+        }
+
+        if (fmt === 'json') {
+          downloadBlob(JSON.stringify(rows, null, 2), 'base_juridica.json', 'application/json');
+        } else {
+          const headers = ['id', 'fonte', 'referencia', 'titulo', 'status', 'tags', 'tese_ataque', 'tese_defesa', 'criado_em', 'texto'];
+          const csvRows = [headers.join(';')];
+          for (const r of rows) {
+            const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            csvRows.push(headers.map(h => h === 'tags' ? esc((r.tags || []).join('|')) : esc(r[h])).join(';'));
+          }
+          downloadBlob('\uFEFF' + csvRows.join('\r\n'), 'base_juridica.csv', 'text/csv;charset=utf-8');
+        }
+      } catch (e) {
+        alert('Erro ao exportar: ' + e.message);
+      }
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    // ─── Import History ──────────────────────────────────────────────────────────────
+    function logImportacao(entry) {
+      const MAX = 200;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem('importHistory') || '[]'); } catch { }
+      hist.unshift({ ...entry, ts: new Date().toISOString() });
+      if (hist.length > MAX) hist = hist.slice(0, MAX);
+      localStorage.setItem('importHistory', JSON.stringify(hist));
+    }
+
+    function renderHistoricoTab() {
+      const el = document.getElementById('tab-historico');
+      if (!el) return;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem('importHistory') || '[]'); } catch { }
+
+      if (hist.length === 0) {
+        el.innerHTML = '<p style="color:#aaa;font-size:13px;padding:20px;">Nenhuma importação registrada nesta sessão.</p>';
+        return;
+      }
+
+      const rows = hist.map(h => {
+        const d = new Date(h.ts);
+        const ts = isNaN(d) ? h.ts : d.toLocaleString('pt-BR');
+        const ok = h.inseridos || 0;
+        const skip = h.ignorados || 0;
+        const status = h.erro ? `<span style="color:#f44336;">Erro: ${escapeHtml(h.erro)}</span>` : `<span style="color:#4caf50;">+${ok} inserido${ok!==1?'s':''}</span> <span style="color:#888;">${skip} ignorado${skip!==1?'s':''}</span>`;
+        return `<tr>
+          <td style="padding:6px 8px;font-size:12px;color:#aaa;white-space:nowrap;">${ts}</td>
+          <td style="padding:6px 8px;font-size:12px;color:#e0e0e0;font-weight:600;">${escapeHtml(h.fonte || '—')}</td>
+          <td style="padding:6px 8px;font-size:11px;color:#9e9e9e;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.url || '—')}</td>
+          <td style="padding:6px 8px;font-size:12px;">${status}</td>
+        </tr>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-size:13px;color:#aaa;">${hist.length} importaç${hist.length!==1?'ões':'ão'} registrada${hist.length!==1?'s':''}</span>
+          <button onclick="limparHistorico()" class="btn" style="font-size:11px;padding:4px 10px;background:#3a1a1a;border-color:#c62828;color:#ef9a9a;">Limpar histórico</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr style="border-bottom:1px solid #333;">
+              <th style="padding:6px 8px;font-size:11px;color:#888;text-align:left;">Data/Hora</th>
+              <th style="padding:6px 8px;font-size:11px;color:#888;text-align:left;">Fonte</th>
+              <th style="padding:6px 8px;font-size:11px;color:#888;text-align:left;">URL</th>
+              <th style="padding:6px 8px;font-size:11px;color:#888;text-align:left;">Resultado</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function limparHistorico() {
+      if (!confirm('Limpar todo o histórico de importações?')) return;
+      localStorage.removeItem('importHistory');
+      renderHistoricoTab();
+    }
+
+    // ─── Teses com IA ────────────────────────────────────────────────────────────────
+    function mostrarBotaoTeses(fonte, inseridos) {
+      const wrap = document.getElementById('tesesWrap');
+      if (!wrap || inseridos === 0) return;
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `
+        <div style="margin-top:16px;padding:12px;background:#1a2a1a;border:1px solid #2e7d32;border-radius:8px;">
+          <p style="font-size:13px;color:#a5d6a7;margin:0 0 8px 0;">✅ ${inseridos} artigo${inseridos!==1?'s':''} importado${inseridos!==1?'s':''} de <strong>${escapeHtml(fonte)}</strong>.</p>
+          <button onclick="gerarTesesFonte('${escapeHtml(fonte)}')" class="btn btn-primary" style="font-size:12px;padding:6px 14px;">Gerar Teses com IA para ${escapeHtml(fonte)}</button>
+        </div>`;
+    }
+
+    async function gerarTesesFonte(fonte) {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Gerando teses...';
+      try {
+        // Busca até 20 artigos da fonte para gerar teses
+        const resp = await fetch(
+          `${SUPABASE_URL}/rest/v1/base_juridica?fonte=eq.${encodeURIComponent(fonte)}&status=eq.vigente&select=id,referencia,texto&order=referencia&limit=20`,
+          { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!resp.ok) throw new Error(await resp.text());
+        const artigos = await resp.json();
+        if (artigos.length === 0) throw new Error('Nenhum artigo vigente encontrado.');
+
+        const resumo = artigos.map(a => `${a.referencia}: ${(a.texto || '').substring(0, 200)}`).join('\n');
+        const prompt = `Com base nos artigos jurídicos a seguir da fonte "${fonte}", gere para cada um uma breve TESE DE ATAQUE (como usar o dispositivo para atacar/demandar) e uma TESE DE DEFESA (como usar o dispositivo para se defender/contestar). Seja objetivo e prático.\n\n${resumo}`;
+
+        const aiResp = await fetch('/api/ai-proxy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, maxTokens: 1500 })
+        });
+        const aiData = aiResp.ok ? await aiResp.json() : null;
+        const texto = aiData?.text || aiData?.content || 'Não foi possível gerar teses automaticamente.';
+
+        const wrap = document.getElementById('tesesWrap');
+        wrap.innerHTML += `<div style="margin-top:10px;padding:12px;background:#1a1a2a;border:1px solid #3949ab;border-radius:8px;"><p style="font-size:12px;color:#90caf9;white-space:pre-wrap;">${escapeHtml(texto)}</p></div>`;
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Tentar novamente';
+        alert('Erro ao gerar teses: ' + e.message);
+      }
+    }
+
+    // ─── Preview Modal ───────────────────────────────────────────────────────────────
+    let _previewResolve = null;
+
+    function mostrarPreview(artigos) {
+      return new Promise(resolve => {
+        _previewResolve = resolve;
+        const overlay = document.getElementById('previewOverlay');
+        const list = document.getElementById('previewList');
+        overlay.style.display = 'block';
+
+        const statusColor = { vigente: '#4caf50', revogado: '#f44336', vetado: '#ff9800' };
+        list.innerHTML = artigos.slice(0, 50).map(a => {
+          const sc = statusColor[a.status] || '#9e9e9e';
+          return `<div style="padding:6px 0;border-bottom:1px solid #222;">
+            <span style="font-size:11px;font-weight:700;color:${sc};">${escapeHtml(a.referencia || '')}</span>
+            <span style="font-size:11px;color:#888;margin-left:8px;">${escapeHtml(a.status || '')}</span>
+            <p style="font-size:11px;color:#bbb;margin:2px 0 0 0;">${escapeHtml((a.texto || '').substring(0, 120))}${(a.texto || '').length > 120 ? '…' : ''}</p>
+          </div>`;
+        }).join('') + (artigos.length > 50 ? `<p style="font-size:11px;color:#aaa;padding:6px 0;">...e mais ${artigos.length - 50} artigos.</p>` : '');
+
+        document.getElementById('previewSubtitle').textContent = `${artigos.length} artigo${artigos.length !== 1 ? 's' : ''} a importar`;
+      });
+    }
+
+    function confirmarPreview() {
+      document.getElementById('previewOverlay').style.display = 'none';
+      if (_previewResolve) { _previewResolve(true); _previewResolve = null; }
+    }
+
+    function cancelarPreview() {
+      document.getElementById('previewOverlay').style.display = 'none';
+      if (_previewResolve) { _previewResolve(false); _previewResolve = null; }
+    }
+
+    // ─── Filter fonte selector ───────────────────────────────────────────────────────
+    async function populateFilterFonte() {
+      const sel = document.getElementById('filterFonte');
+      if (!sel) return;
+      try {
+        const resp = await fetch(
+          `${SUPABASE_URL}/rest/v1/base_juridica?status=neq.superado&select=fonte&order=fonte`,
+          { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } }
+        );
+        if (!resp.ok) return;
+        const rows = await resp.json();
+        const fontes = [...new Set(rows.map(r => r.fonte).filter(Boolean).map(f => canonicalizeFonte(f) || f))].sort();
+        const current = sel.value;
+        sel.innerHTML = '<option value="">Todas as fontes</option>' + fontes.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+        if (current) sel.value = current;
+      } catch { /* silent */ }
+    }
+
+    function limparFiltros() {
+      const ids = ['filterFonte', 'filterTipo', 'filterArea', 'filterLimite'];
+      ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''; });
+      document.getElementById('searchQuery').value = '';
+      document.getElementById('searchResults').innerHTML = '';
     }
 
     async function resetAllData() {
